@@ -25,6 +25,7 @@
 .c-nyc{--c:#ffc400;--c-on:#141414;--c-soft:light-dark(#fff4cc,#3a3009)}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
+html{overflow-x:hidden}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,-apple-system,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 h1,h2,h3,.disp{font-family:Archivo,Figtree,system-ui,sans-serif;font-stretch:118%;letter-spacing:-.02em;line-height:1.05;margin:0}
 h1{font-size:clamp(32px,8.4vw,44px);font-weight:800;text-wrap:balance}
@@ -33,12 +34,17 @@ h3{font-size:17px;font-weight:700;font-stretch:105%;letter-spacing:-.01em;line-h
 button,input,select,textarea{font:inherit;color:inherit}
 input,select,textarea{font-size:16px;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;width:100%}
 input:focus,select:focus,textarea:focus{outline:none;border-color:var(--g)}
+input[type=date]{-webkit-appearance:none;appearance:none;display:block;max-width:100%;min-height:50px;text-align:left}
+input[type=date]::-webkit-date-and-time-value{text-align:left}
+input[type=date]::-webkit-calendar-picker-indicator{opacity:.6}
 button{cursor:pointer;border:0;background:none}
 button:focus-visible,a:focus-visible{outline:3px solid var(--g);outline-offset:2px}
 a{color:var(--g)}
 .wrap{max-width:600px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) calc(110px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
-.bleed{width:100vw;margin-left:calc(50% - 50vw);padding-left:max(16px,calc(50vw - 284px));padding-right:max(16px,calc(50vw - 284px))}
+.bleed{width:auto;margin-left:calc(-1*max(16px,env(safe-area-inset-left,0px)));margin-right:calc(-1*max(16px,env(safe-area-inset-right,0px)));padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 .top{margin-top:calc(-18px - env(safe-area-inset-top,0px));padding-top:calc(18px + env(safe-area-inset-top,0px))}
+@media (max-width:700px){.top{padding-top:calc(64px + env(safe-area-inset-top,0px))}}
+@media (min-width:640px){.bleed.top{border-radius:0 0 24px 24px}}
 .sub{color:var(--sub)}
 .sm{font-size:14px}
 .row{display:flex;gap:10px;align-items:center}
@@ -100,9 +106,9 @@ a{color:var(--g)}
 .hero .mini{background:rgba(255,255,255,.16);color:#fff}
 .sky{display:block;width:100%;height:auto;margin:8px 0 -2px}
 .passes{display:grid;gap:12px;margin-top:16px}
-.pass{display:grid;grid-template-columns:96px minmax(0,1fr);border-radius:18px;overflow:hidden;background:var(--card);border:1.5px solid var(--line);text-decoration:none;color:inherit;position:relative}
+.pass{display:grid;grid-template-columns:minmax(92px,max-content) minmax(0,1fr);border-radius:18px;overflow:hidden;background:var(--card);border:1.5px solid var(--line);text-decoration:none;color:inherit;position:relative}
 .pass .stub{background:var(--c);color:var(--c-on);padding:14px 12px;display:flex;flex-direction:column;justify-content:space-between;gap:6px}
-.pass .stub b{font-family:Archivo,sans-serif;font-stretch:125%;font-weight:900;font-size:30px;line-height:1;letter-spacing:-.01em}
+.pass .stub b{font-family:Archivo,sans-serif;font-stretch:112%;font-weight:900;font-size:26px;white-space:nowrap;line-height:1;letter-spacing:-.01em}
 .pass .stub .i{width:28px;height:28px}
 .pass .pm{padding:12px 14px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:start;border-left:2px dashed var(--line)}
 .pass .pm h3{font-size:20px;font-weight:800;font-stretch:115%}
