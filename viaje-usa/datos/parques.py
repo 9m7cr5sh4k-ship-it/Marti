@@ -10,12 +10,12 @@
 PARQUES = {}
 
 PARQUES['mk'] = dict(nombre='Magic Kingdom', ciudad='orl', abre='09:00', zonas={
- 'main': ('Main Street, U.S.A.', 28.4170, -81.5812),
- 'adv': ('Adventureland', 28.4185, -81.5838),
- 'front': ('Frontierland', 28.4198, -81.5852),
- 'lib': ('Liberty Square', 28.4208, -81.5830),
- 'fant': ('Fantasyland', 28.4212, -81.5800),
- 'tomo': ('Tomorrowland', 28.4190, -81.5785),
+ 'main': ('Main Street, U.S.A.', 28.4174, -81.581),
+ 'adv': ('Adventureland', 28.4184, -81.5835),
+ 'front': ('Frontierland', 28.4191, -81.5846),
+ 'lib': ('Liberty Square', 28.4198, -81.5824),
+ 'fant': ('Fantasyland', 28.4204, -81.5806),
+ 'tomo': ('Tomorrowland', 28.4185, -81.5792),
 }, items=[
  ('Seven Dwarfs Mine Train', 'atr', 'fant', 'Montaña rusa familiar en la mina de los enanitos.', 'must fan ll temprano'),
  ('TRON Lightcycle / Run', 'atr', 'tomo', 'La más rápida del parque. Fila virtual a las 7 a.m. y a la 1 p.m. en la app.', 'must fuerte'),
@@ -83,13 +83,13 @@ PARQUES['mk'] = dict(nombre='Magic Kingdom', ciudad='orl', abre='09:00', zonas={
 ])
 
 PARQUES['ep'] = dict(nombre='EPCOT', ciudad='orl', abre='09:00', zonas={
- 'celeb': ('World Celebration', 28.3746, -81.5494),
- 'disc': ('World Discovery', 28.3737, -81.5468),
- 'nat': ('World Nature', 28.3737, -81.5524),
- 'mex': ('México', 28.3716, -81.5522), 'nor': ('Noruega', 28.3705, -81.5538), 'chi': ('China', 28.3687, -81.5545),
- 'ger': ('Alemania', 28.3667, -81.5532), 'ita': ('Italia', 28.3657, -81.5515), 'usa': ('The American Adventure', 28.3653, -81.5494),
- 'jap': ('Japón', 28.3657, -81.5470), 'mar': ('Marruecos', 28.3667, -81.5455), 'fra': ('Francia', 28.3682, -81.5447),
- 'uk': ('Reino Unido', 28.3700, -81.5446), 'can': ('Canadá', 28.3716, -81.5460),
+ 'celeb': ('World Celebration', 28.3726, -81.5494),
+ 'disc': ('World Discovery', 28.3736, -81.5469),
+ 'nat': ('World Nature', 28.3744, -81.552),
+ 'mex': ('México', 28.3716, -81.5472), 'nor': ('Noruega', 28.3707, -81.5466), 'chi': ('China', 28.3701, -81.5465),
+ 'ger': ('Alemania', 28.3681, -81.547), 'ita': ('Italia', 28.3673, -81.548), 'usa': ('The American Adventure', 28.3674, -81.5491),
+ 'jap': ('Japón', 28.3676, -81.5507), 'mar': ('Marruecos', 28.3684, -81.5517), 'fra': ('Francia', 28.3688, -81.5526),
+ 'uk': ('Reino Unido', 28.3704, -81.5516), 'can': ('Canadá', 28.3717, -81.5516),
 }, items=[
  ('Guardians of the Galaxy: Cosmic Rewind', 'atr', 'disc', 'Montaña rusa que gira, con música de los 70 y 80.', 'must fuerte'),
  ('Test Track', 'atr', 'disc', 'Diseñás un auto y lo probás a 100 km/h.', 'must ll'),
@@ -157,13 +157,13 @@ PARQUES['ep'] = dict(nombre='EPCOT', ciudad='orl', abre='09:00', zonas={
 ])
 
 PARQUES['hs'] = dict(nombre='Hollywood Studios', ciudad='orl', abre='08:30', zonas={
- 'hb': ('Hollywood Boulevard', 28.3586, -81.5592),
- 'echo': ('Echo Lake', 28.3584, -81.5615),
- 'ge': ("Star Wars: Galaxy's Edge", 28.3549, -81.5617),
- 'tsl': ('Toy Story Land', 28.3555, -81.5640),
- 'grand': ('Grand Avenue', 28.3566, -81.5620),
- 'anim': ('Animation Courtyard', 28.3567, -81.5606),
- 'sunset': ('Sunset Boulevard', 28.3597, -81.5605),
+ 'hb': ('Hollywood Boulevard', 28.3577, -81.5597),
+ 'echo': ('Echo Lake', 28.3562, -81.5587),
+ 'ge': ("Star Wars: Galaxy's Edge", 28.3543, -81.5618),
+ 'tsl': ('Toy Story Land', 28.356, -81.5622),
+ 'grand': ('Grand Avenue', 28.3563, -81.5605),
+ 'anim': ('Animation Courtyard', 28.356, -81.5598),
+ 'sunset': ('Sunset Boulevard', 28.3594, -81.5598),
 }, items=[
  ('Star Wars: Rise of the Resistance', 'atr', 'ge', 'La mejor atracción de Disney según muchos. Lightning Lane individual o primera hora.', 'must temprano'),
  ('Millennium Falcon: Smugglers Run', 'atr', 'ge', 'Manejás el Halcón Milenario.', 'must ll'),
@@ -206,12 +206,12 @@ PARQUES['hs'] = dict(nombre='Hollywood Studios', ciudad='orl', abre='08:30', zon
 ])
 
 PARQUES['ak'] = dict(nombre='Animal Kingdom', ciudad='orl', abre='08:00', zonas={
- 'oasis': ('The Oasis', 28.3586, -81.5900),
- 'disc': ('Discovery Island', 28.3575, -81.5905),
- 'pandora': ('Pandora – The World of Avatar', 28.3555, -81.5925),
- 'africa': ('Africa', 28.3600, -81.5935),
- 'asia': ('Asia', 28.3595, -81.5872),
- 'dino': ('DinoLand U.S.A.', 28.3550, -81.5880),
+ 'oasis': ('The Oasis', 28.3547, -81.5907),
+ 'disc': ('Discovery Island', 28.3572, -81.5906),
+ 'pandora': ('Pandora – The World of Avatar', 28.3557, -81.5927),
+ 'africa': ('Africa', 28.3592, -81.592),
+ 'asia': ('Asia', 28.3591, -81.5887),
+ 'dino': ('DinoLand U.S.A.', 28.3562, -81.5882),
 }, items=[
  ("Avatar Flight of Passage", 'atr', 'pandora', 'Volás sobre un banshee: la mejor del parque.', 'must ll temprano'),
  ("Na'vi River Journey", 'atr', 'pandora', 'Paseo en bote por el bosque bioluminiscente.', 'must ll'),
@@ -245,14 +245,14 @@ PARQUES['ak'] = dict(nombre='Animal Kingdom', ciudad='orl', abre='08:00', zonas=
 ])
 
 PARQUES['usf'] = dict(nombre='Universal Studios Florida', ciudad='orl', abre='09:00', zonas={
- 'prod': ('Production Central', 28.4752, -81.4683),
- 'nyc': ('New York', 28.4770, -81.4695),
- 'sf': ('San Francisco', 28.4790, -81.4688),
- 'diagon': ('The Wizarding World of Harry Potter – Diagon Alley', 28.4796, -81.4668),
- 'expo': ('World Expo', 28.4785, -81.4645),
- 'spring': ('Springfield', 28.4766, -81.4640),
- 'dw': ('DreamWorks Land', 28.4755, -81.4652),
- 'holly': ('Hollywood', 28.4752, -81.4665),
+ 'prod': ('Production Central', 28.4755, -81.4682),
+ 'nyc': ('New York', 28.4766, -81.4692),
+ 'sf': ('San Francisco', 28.4784, -81.4701),
+ 'diagon': ('The Wizarding World of Harry Potter – Diagon Alley', 28.4796, -81.4697),
+ 'expo': ('World Expo', 28.4809, -81.4676),
+ 'spring': ('Springfield', 28.479, -81.4678),
+ 'dw': ('DreamWorks Land', 28.478, -81.467),
+ 'holly': ('Hollywood', 28.4766, -81.4675),
 }, items=[
  ('Harry Potter and the Escape from Gringotts', 'atr', 'diagon', 'Montaña rusa en el banco de los duendes. Mirá el dragón: escupe fuego.', 'must temprano'),
  ("Hogwarts Express – King's Cross Station", 'atr', 'diagon', 'Tren a Hogsmeade (Islands of Adventure). Necesita entrada park-to-park.', 'must'),
@@ -293,14 +293,14 @@ PARQUES['usf'] = dict(nombre='Universal Studios Florida', ciudad='orl', abre='09
 ])
 
 PARQUES['ioa'] = dict(nombre='Islands of Adventure', ciudad='orl', abre='09:00', zonas={
- 'port': ('Port of Entry', 28.4728, -81.4697),
- 'marvel': ('Marvel Super Hero Island', 28.4710, -81.4690),
- 'toon': ('Toon Lagoon', 28.4695, -81.4705),
- 'skull': ('Skull Island', 28.4688, -81.4722),
- 'jp': ('Jurassic Park', 28.4697, -81.4745),
- 'hogs': ('The Wizarding World of Harry Potter – Hogsmeade', 28.4720, -81.4750),
- 'lost': ('The Lost Continent', 28.4734, -81.4738),
- 'seuss': ('Seuss Landing', 28.4738, -81.4715),
+ 'port': ('Port of Entry', 28.472, -81.469),
+ 'marvel': ('Marvel Super Hero Island', 28.4709, -81.4693),
+ 'toon': ('Toon Lagoon', 28.4696, -81.4717),
+ 'skull': ('Skull Island', 28.4691, -81.473),
+ 'jp': ('Jurassic Park', 28.4703, -81.4732),
+ 'hogs': ('The Wizarding World of Harry Potter – Hogsmeade', 28.4728, -81.4728),
+ 'lost': ('The Lost Continent', 28.4724, -81.4715),
+ 'seuss': ('Seuss Landing', 28.473, -81.4697),
 }, items=[
  ("Hagrid's Magical Creatures Motorbike Adventure", 'atr', 'hogs', 'La mejor de Universal. La fila más larga: primera hora.', 'must temprano'),
  ('Harry Potter and the Forbidden Journey', 'atr', 'hogs', 'Dentro del castillo de Hogwarts.', 'must'),
@@ -339,11 +339,11 @@ PARQUES['ioa'] = dict(nombre='Islands of Adventure', ciudad='orl', abre='09:00',
 ])
 
 PARQUES['epic'] = dict(nombre='Epic Universe', ciudad='orl', abre='09:00', zonas={
- 'cel': ('Celestial Park', 28.4405, -81.4466),
- 'nin': ('SUPER NINTENDO WORLD', 28.4425, -81.4490),
- 'min': ('The Wizarding World of Harry Potter – Ministry of Magic', 28.4385, -81.4495),
- 'berk': ('How to Train Your Dragon – Isle of Berk', 28.4380, -81.4440),
- 'dark': ('Dark Universe', 28.4425, -81.4440),
+ 'cel': ('Celestial Park', 28.4405, -81.4481),
+ 'nin': ('SUPER NINTENDO WORLD', 28.439, -81.4482),
+ 'min': ('The Wizarding World of Harry Potter – Ministry of Magic', 28.443, -81.4477),
+ 'berk': ('How to Train Your Dragon – Isle of Berk', 28.4408, -81.445),
+ 'dark': ('Dark Universe', 28.4402, -81.4502),
 }, items=[
  ('Harry Potter and the Battle at the Ministry', 'atr', 'min', 'Bajás al Ministerio de Magia en ascensor.', 'must temprano'),
  ('París mágico de 1920', 'show', 'min', 'La calle de los magos franceses.', 'must'),
@@ -377,10 +377,10 @@ PARQUES['epic'] = dict(nombre='Epic Universe', ciudad='orl', abre='09:00', zonas
 ])
 
 PARQUES['ds'] = dict(nombre='Disney Springs', ciudad='orl', abre='10:00', zonas={
- 'mkt': ('Marketplace', 28.3714, -81.5133),
- 'town': ('Town Center', 28.3708, -81.5170),
- 'land': ('The Landing', 28.3700, -81.5175),
- 'west': ('West Side', 28.3708, -81.5208),
+ 'mkt': ('Marketplace', 28.3721, -81.5151),
+ 'town': ('Town Center', 28.3703, -81.5173),
+ 'land': ('The Landing', 28.3713, -81.5179),
+ 'west': ('West Side', 28.3707, -81.5198),
 }, items=[
  ('World of Disney', 'tienda', 'mkt', 'La tienda Disney más grande del mundo.', 'must fan'),
  ('The LEGO Store', 'tienda', 'mkt', '', ''),
@@ -416,7 +416,7 @@ PARQUES['ds'] = dict(nombre='Disney Springs', ciudad='orl', abre='10:00', zonas=
 ])
 
 PARQUES['cw'] = dict(nombre='Universal CityWalk', ciudad='orl', abre='11:00', zonas={
- 'cw': ('CityWalk', 28.4730, -81.4685),
+ 'cw': ('CityWalk', 28.4734, -81.4678),
 }, items=[
  ('Hard Rock Cafe Orlando', 'rest', 'cw', 'El Hard Rock Cafe más grande del mundo.', 'p2'),
  ('Toothsome Chocolate Emporium', 'rest', 'cw', 'Malteadas gigantes.', 'p2'),

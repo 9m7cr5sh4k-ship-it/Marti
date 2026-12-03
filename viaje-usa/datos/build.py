@@ -6,6 +6,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from parques import PARQUES
 from lugares import LUGARES, MARCAS
+from descripciones import DESC
 
 HTML = os.path.join(HERE, '..', 'index.html')
 src = open(HTML, encoding='utf-8').read()
@@ -24,13 +25,17 @@ for k in MARCAS:
 
 pk = {}
 for k, p in PARQUES.items():
+    mp = os.path.join(HERE, '..', 'mapas', k + '.json')
+    pos = json.load(open(mp)).get('pos', {}) if os.path.exists(mp) else {}
     seen, items = set(), []
     for (n, tipo, zona, nota, flags) in p['items']:
         if zona not in p['zonas']: errs.append('%s: zona %s' % (k, zona))
         s = slug(n)
         while s in seen: s += '-2'
         seen.add(s)
-        items.append([s, n, tipo, zona, nota, flags])
+        if len(nota) < 25 and n in DESC: nota = DESC[n]
+        if len(nota) < 25: errs.append('sin descripción: %s / %s' % (k, n))
+        items.append([s, n, tipo, zona, nota, flags] + (pos[n] if n in pos else []))
     pk[k] = {'n': p['nombre'], 'ab': p['abre'], 'z': {z: list(v) for z, v in p['zonas'].items()}, 'it': items}
 if errs:
     print('\n'.join(errs)); sys.exit(1)
