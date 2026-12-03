@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Rumbo USA</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,700..900&family=Figtree:wght@400;500;600;700&display=swap">
@@ -25,7 +25,8 @@
 .c-nyc{--c:#ffc400;--c-on:#141414;--c-soft:light-dark(#fff4cc,#3a3009)}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-html{overflow-x:hidden}
+html{overflow-x:hidden;background:var(--bg);touch-action:pan-x pan-y;overscroll-behavior:none;-webkit-text-size-adjust:100%}
+body{touch-action:pan-x pan-y;overscroll-behavior:none}
 .qhi{margin:14px 0 2px;font-weight:600;color:var(--c-on);opacity:.92}
 .quiz{padding:18px 0 8px}.quiz h2{font-size:26px;line-height:1.15;margin:10px 0 6px}.quiz>.sub{margin:0 0 14px}
 .qprog{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--sub)}.qprog i{width:26px;height:6px;border-radius:3px;background:var(--line)}.qprog i.on{background:var(--g)}.qprog span{margin-left:6px}
@@ -997,6 +998,8 @@ function render(){if(!S.ob&&!ui.ob){openOb();return}
  document.querySelectorAll('#tabs a').forEach(a=>a.classList.toggle('on',a.dataset.t===(pv?'explorar':views[v]?v:'viaje')));
  if(fn===vDias)drawMap($('#map'),ui.city,ui.day);if(pv&&ui.pkList)parkDraw($('#pmap'),pv,ui.pkList.list,{btn:bigBtn});fillMinis()}
 window.addEventListener('hashchange',()=>{if(location.hash.startsWith('#parque-')){ui.pt='';ui.pz='';ui.pm=false}render();window.scrollTo(0,0)});
+for(const ev of ['gesturestart','gesturechange','gestureend'])document.addEventListener(ev,e=>e.preventDefault(),{passive:false});
+document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
 render();
 }
 </script>
