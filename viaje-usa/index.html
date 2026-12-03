@@ -18,7 +18,7 @@
 --line:light-dark(#e4e7f1,#272c47);--g:light-dark(#2348e6,#8aa0ff);--g2:light-dark(#e9eeff,#1c2552);--gd:light-dark(#1a37bd,#6f87f5);--on-g:light-dark(#ffffff,#0d1020);
 --blue:#2348e6;--coral:#ff5a45;--gold:#ffb000;
 --star:light-dark(#fff3d1,#3a2f10);--starink:light-dark(#7a5200,#ffd77a);--no:light-dark(#ffe7e4,#3d1b1b);--map:light-dark(#eef1e6,#171d17);
---pg:light-dark(#f1eee4,#171c16);--pgreen:light-dark(#cfe4b4,#233421);--pwater:light-dark(#9dd7f0,#1b3d57);--pplaza:light-dark(#faf6ea,#23271f);--pbld:light-dark(#ddd2c0,#393c39);--pbls:light-dark(#c8bba4,#4a4d48);--ppath:light-dark(#ffffff,#4b5046);--prail:light-dark(#8b7d6b,#9b917f)}
+--pg:light-dark(#f1eee4,#171c16);--pgreen:light-dark(#cfe4b4,#233421);--pwater:light-dark(#9dd7f0,#1b3d57);--pplaza:light-dark(#faf6ea,#23271f);--pbld:light-dark(#ddd2c0,#393c39);--pbls:light-dark(#c8bba4,#4a4d48);--ppath:light-dark(#ffffff,#4b5046);--prail:light-dark(#8b7d6b,#9b917f);--pmaj:light-dark(#ffffff,#4d5566);--pcas:light-dark(#d9d3c4,#2a2f3a);--phwy:light-dark(#ffcf6e,#9c7a32);--plab:light-dark(#4a4f63,#c3c8dc)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 .c-orl{--c:#ff4f7b;--c-on:#ffffff;--c-soft:light-dark(#ffe6ee,#3d1826)}
 .c-mia{--c:#00a3a3;--c-on:#ffffff;--c-soft:light-dark(#dcf6f4,#0f3331)}
@@ -141,7 +141,6 @@ a{color:var(--g)}
 .fig .attr,.bigmap .attr{position:absolute;left:8px;bottom:6px;font-size:11px;color:var(--sub);background:color-mix(in srgb,var(--bg) 70%,transparent);padding:1px 6px;border-radius:6px}
 .bigmap{position:relative;overflow:auto;height:72vh;border-radius:16px;background:var(--pg);margin-top:10px;-webkit-overflow-scrolling:touch}
 .bigmap svg{display:block}
-svg text{paint-order:stroke;stroke:#fff;stroke-width:3px}
 /* paradas */
 .stop{display:grid;grid-template-columns:3.3em 38px minmax(0,1fr) auto;gap:10px;align-items:start;padding:12px 0;border-top:1px solid var(--line)}
 .stop:first-child{border-top:0}
@@ -603,6 +602,10 @@ let mapRO=null;
 function drawMap(box,cid,di){if(!box)return;const day=(S.dias[cid]||[])[di]||[];const k=day.length&&PK[day[0].id]&&has(BYID[day[0].id],'full')?day[0].id:null;
  if(k){const list=day.map((s,i)=>({p:place(s.id),lab:i+1})).filter(x=>x.p&&x.p.lat!=null&&(x.p.pk===k||x.p.id===k)).map(x=>({...x,col:(CATS[x.p.cat]||CATS.propio).c,gate:x.p.id===k}));
   ui.bigList={k,list,route:true};if(mapRO){mapRO.disconnect();mapRO=null}parkDraw(box,k,list,{route:true,btn:bigBtn});return}
+ const st=dayStart(cid,di);const list=day.map((s,i)=>({p:place(s.id),lab:i+1})).filter(x=>x.p&&x.p.lat!=null).map(x=>({...x,col:(CATS[x.p.cat]||CATS.propio).c}));
+ if(st&&list.length)list.unshift({p:{...st,id:'_casa'},home:true});
+ const span=list.length?Math.max(...list.map(x=>x.p.lat))-Math.min(...list.map(x=>x.p.lat))+Math.max(...list.map(x=>x.p.lng))-Math.min(...list.map(x=>x.p.lng)):0;
+ if(list.length&&span<.6){ui.bigList={city:cid,list,route:true};if(mapRO){mapRO.disconnect();mapRO=null}cityDraw(box,cid,list,{route:true,btn:bigBtn});return}
  drawSketch(box,cid,di)}
 function drawSketch(box,cid,di){if(!box)return;const day=(S.dias[cid]||[])[di]||[];
  const pts=day.map((s,i)=>({p:place(s.id),i})).filter(x=>x.p&&x.p.lat!=null);const st=dayStart(cid,di);if(st&&pts.length)pts.unshift({p:{...st,cat:'casa'},i:-1});
@@ -648,7 +651,7 @@ function fitVB(m,pts,W,H){let x0,x1,y0,y1;
  if(pts.length){x0=Math.min(...pts.map(p=>p[0]));x1=Math.max(...pts.map(p=>p[0]));y0=Math.min(...pts.map(p=>p[1]));y1=Math.max(...pts.map(p=>p[1]));const mg=Math.max(60,(x1-x0)*.1,(y1-y0)*.1);x0-=mg;x1+=mg;y0-=mg;y1+=mg}
  else{x0=-m.w/2;x1=m.w/2;y0=-m.h/2;y1=m.h/2}
  let w=Math.max(x1-x0,240),h=Math.max(y1-y0,240);const cx=(x0+x1)/2,cy=(y0+y1)/2;if(w/h<W/H)w=h*W/H;else h=w*H/W;return [cx-w/2,cy-h/2,w,h]}
-const pinSvg=(pt,u,x)=>`<g data-pin="${esc(x.p.id)}" transform="translate(${pt[0].toFixed(1)} ${pt[1].toFixed(1)}) scale(${u.toFixed(4)})" style="cursor:pointer">${x.gate?`<rect x="-14" y="-14" width="28" height="28" rx="8" fill="#111733" stroke="#fff" stroke-width="2.5"/><use href="#i-castle" x="-9" y="-9" width="18" height="18" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`:`<circle r="12.5" fill="${x.col}" stroke="#fff" stroke-width="2.5"/><text text-anchor="middle" y="4.2" font-size="12" font-weight="800" fill="#fff" style="stroke:none;font-family:Figtree,system-ui,sans-serif">${x.lab}</text>`}</g>`;
+const pinSvg=(pt,u,x)=>`<g data-pin="${esc(x.p.id)}" transform="translate(${pt[0].toFixed(1)} ${pt[1].toFixed(1)}) scale(${u.toFixed(4)})" style="cursor:pointer">${x.gate||x.home?`<rect x="-14" y="-14" width="28" height="28" rx="8" fill="${x.home?'var(--g)':'#111733'}" stroke="#fff" stroke-width="2.5"/><use href="#i-${x.home?'house':'castle'}" x="-9" y="-9" width="18" height="18" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`:`<circle r="12.5" fill="${x.col}" stroke="#fff" stroke-width="2.5"/><text text-anchor="middle" y="4.2" font-size="12" font-weight="800" fill="#fff" style="stroke:none;font-family:Figtree,system-ui,sans-serif">${x.lab}</text>`}</g>`;
 function parkDraw(box,k,list,o={}){if(!box)return;box.innerHTML='<div class="empty">Cargando el mapa…</div>';
  loadMap(k).then(m=>{if(!box.isConnected)return;box.innerHTML='';const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');box.appendChild(svg);
   box.insertAdjacentHTML('beforeend','<span class="attr">© OpenStreetMap</span>'+(o.btn||''));
@@ -661,6 +664,30 @@ function parkDraw(box,k,list,o={}){if(!box)return;box.innerHTML='<div class="emp
   if(o.big){draw();box.scrollLeft=(box.scrollWidth-box.clientWidth)/2;box.scrollTop=(box.scrollHeight-box.clientHeight)/2;return}
   if(box._ro)box._ro.disconnect();box._ro=new ResizeObserver(draw);box._ro.observe(box)}).catch(()=>{if(box.isConnected)box.innerHTML='<div class="empty">No se pudo cargar el mapa. Revisá la conexión.</div>'})}
 function fillMinis(){document.querySelectorAll('[data-pmini]').forEach(el=>{const k=el.dataset.pmini;loadMap(k).then(m=>{if(!el.isConnected)return;el.innerHTML=`<svg viewBox="${-m.w/2} ${-m.h/2} ${m.w} ${m.h}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${mapBase(m,m.w/260)}</svg>`}).catch(()=>{})})}
+const CMAP={},CCH={};
+const loadCity=cid=>CMAP[cid]||(CMAP[cid]=fetch('mapas/'+cid+'/index.json').then(r=>{if(!r.ok)throw new Error('mapa');return r.json()}).catch(e=>{delete CMAP[cid];throw e}));
+const loadChunk=(cid,k)=>CCH[cid+k]||(CCH[cid+k]=fetch('mapas/'+cid+'/'+k+'.json').then(r=>{if(!r.ok)throw new Error('mapa');return r.json()}).catch(()=>{delete CCH[cid+k];return null}));
+const cityLayers=(d,u,top)=>{const st=(c,w,x='')=>`fill="none" stroke="${c}" stroke-width="${(w*u).toFixed(2)}" stroke-linecap="round" stroke-linejoin="round"${x}`;
+ return top?`${d.major?`<path d="${d.major}" ${st('var(--pcas)',4.6)}/><path d="${d.major}" ${st('var(--pmaj)',3.2)}/>`:''}${d.hwy?`<path d="${d.hwy}" ${st('var(--pcas)',6)}/><path d="${d.hwy}" ${st('var(--phwy)',4.4)}/>`:''}`
+ :`${d.green?`<path d="${d.green}" fill="var(--pgreen)"/>`:''}${d.water?`<path d="${d.water}" fill="var(--pwater)"/>`:''}${d.plaza?`<path d="${d.plaza}" fill="var(--pplaza)"/>`:''}${d.path?`<path d="${d.path}" ${st('var(--pmaj)',1.1,' opacity=".8"')}/>`:''}${d.minor?`<path d="${d.minor}" ${st('var(--pmaj)',2)}/>`:''}${d.rail?`<path d="${d.rail}" ${st('var(--prail)',1.3,` stroke-dasharray="${(4*u).toFixed(1)} ${(3*u).toFixed(1)}"`)}/>`:''}`};
+function cityDraw(box,cid,list,o={}){if(!box)return;box.innerHTML='<div class="empty">Cargando el mapa…</div>';
+ loadCity(cid).then(M=>{if(!box.isConnected)return;box.innerHTML='';const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');box.appendChild(svg);
+  box.insertAdjacentHTML('beforeend','<span class="attr">© OpenStreetMap</span>'+(o.btn||''));
+  const pts=list.map(x=>[(x.p.lng-M.lng0)*M.kx,(M.lat0-x.p.lat)*M.ky]);let gen=0;
+  const draw=()=>{let W=box.clientWidth,H=box.clientHeight;if(!W)return;let vb;
+   if(o.big){const v0=fitVB({w:3000,h:3000},pts,1,1);W=1400;vb=[v0[0]-v0[2]*.3,v0[1]-v0[3]*.3,v0[2]*1.6,v0[3]*1.6];H=Math.round(W*vb[3]/vb[2]);svg.setAttribute('width',W);svg.setAttribute('height',H)}
+   else{vb=fitVB({w:3000,h:3000},pts,W,H);svg.setAttribute('preserveAspectRatio','xMidYMid slice')}
+   svg.setAttribute('viewBox',vb.map(v=>v.toFixed(1)).join(' '));const u=vb[2]/W,wide=vb[2]>11000,my=++gen;
+   const ks=wide?[]:Object.entries(M.ch).filter(([k,b])=>b[0]<vb[0]+vb[2]&&b[2]>vb[0]&&b[1]<vb[1]+vb[3]&&b[3]>vb[1]).map(([k])=>k);
+   const paint=ds=>{if(my!==gen||!box.isConnected)return;const all=[M.ov,...ds];const labs=[];const pr={borough:0,city:0,locality:1,town:1,macrohood:2,suburb:3,neighbourhood:4};
+    all.flatMap(d=>d.lab||[]).filter(l=>{const m=l[0].length*3.6*u+6*u;return l[1]>vb[0]+m&&l[1]<vb[0]+vb[2]-m&&l[2]>vb[1]+16*u&&l[2]<vb[1]+vb[3]-8*u}).sort((a,b)=>(pr[a[3]]??9)-(pr[b[3]]??9)).forEach(l=>{if(labs.length<14&&!labs.some(q=>Math.abs(q[1]-l[1])<110*u&&Math.abs(q[2]-l[2])<26*u)&&!pts.some(p=>Math.abs(p[0]-l[1])<60*u&&Math.abs(p[2-1]-l[2])<22*u))labs.push(l)});
+    const line=o.route&&pts.length>1?`<polyline points="${pts.map(p=>p[0].toFixed(0)+','+p[1].toFixed(0)).join(' ')}" fill="none" stroke="var(--g)" stroke-width="${(4*u).toFixed(2)}" stroke-dasharray="${(9*u).toFixed(1)} ${(6*u).toFixed(1)}" stroke-linecap="round" stroke-linejoin="round"/>`:'';
+    svg.innerHTML=`<rect x="${vb[0]}" y="${vb[1]}" width="${vb[2]}" height="${vb[3]}" fill="var(--pg)"/>`+cityLayers(M.ov,u)+ds.map(d=>cityLayers(d,u)).join('')+cityLayers(M.ov,u,1)+ds.map(d=>cityLayers(d,u,1)).join('')
+     +labs.map(l=>`<text x="${l[1]}" y="${l[2]}" text-anchor="middle" font-size="${((l[3]==='neighbourhood'||l[3]==='suburb'?11.5:13)*u).toFixed(1)}" font-weight="700" fill="var(--plab)" stroke="var(--pg)" stroke-width="${(3*u).toFixed(1)}" paint-order="stroke" style="font-family:Figtree,system-ui,sans-serif">${esc(l[0])}</text>`).join('')
+     +line+list.map((x,i)=>pinSvg(pts[i],u,x)).join('')};
+   paint([]);if(ks.length)Promise.all(ks.map(k=>loadChunk(cid,k))).then(ds=>paint(ds.filter(Boolean)))};
+  if(o.big){draw();box.scrollLeft=(box.scrollWidth-box.clientWidth)/2;box.scrollTop=(box.scrollHeight-box.clientHeight)/2;return}
+  if(box._ro)box._ro.disconnect();box._ro=new ResizeObserver(draw);box._ro.observe(box)}).catch(()=>{if(box.isConnected)box.innerHTML='<div class="empty">No se pudo cargar el mapa. Revisá la conexión.</div>'})}
 const bigBtn=`<button class="mini over" data-act="bigmap">${I('maximize')} Ampliar</button>`;
 
 /* ---------- ilustración del inicio ---------- */
@@ -876,7 +903,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,a[data-go
  if(d.regen){generar(d.regen);fitDays();save();render();toast('Itinerario de '+CITIES[d.regen].n+' rehecho');return}
  if(d.copy){navigator.clipboard.writeText(d.copy).then(()=>toast('Copiado')).catch(()=>toast('No se pudo copiar'));return}
  const a=d.act;if(!a)return;
- if(a==='bigmap'){const b=location.hash.startsWith('#parque-')?ui.pkList:ui.bigList;if(!b)return;modal(`<div class="row"><h2 class="sp">${esc(PK[b.k].n)}</h2><button class="ic" data-close aria-label="Cerrar">${I('x')}</button></div><div class="bigmap" id="bigm"></div><p class="sub sm" style="margin:8px 0 0">Deslizá para recorrer el mapa. Tocá un punto para verlo en la lista.</p>`);parkDraw($('#bigm'),b.k,b.list,{route:b.route,big:true});return}
+ if(a==='bigmap'){const b=location.hash.startsWith('#parque-')?ui.pkList:ui.bigList;if(!b)return;modal(`<div class="row"><h2 class="sp">${esc(b.city?CITIES[b.city].n:PK[b.k].n)}</h2><button class="ic" data-close aria-label="Cerrar">${I('x')}</button></div><div class="bigmap" id="bigm"></div><p class="sub sm" style="margin:8px 0 0">Deslizá para recorrer el mapa. Tocá un punto para verlo en la lista.</p>`);if(b.city)cityDraw($('#bigm'),b.city,b.list,{route:true,big:true});else parkDraw($('#bigm'),b.k,b.list,{route:b.route,big:true});return}
  if(a==='prefs')openOb();
  if(a==='add')addModal();
  if(a==='custom'){const n=val('cn').trim();if(!n){$('#cn').focus();return}const id='c'+uid();S.custom[id]={id,city:ui.city,n,cat:'propio',lat:null,lng:null,min:+val('cm')||60,cost:+val('cc').replace(',','.')||0,price:1,prio:1,f:'',tip:'',dir:val('cd')};
