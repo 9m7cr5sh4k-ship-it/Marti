@@ -25,6 +25,8 @@
 .c-nyc{--c:#ffc400;--c-on:#141414;--c-soft:light-dark(#fff4cc,#3a3009)}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
+.wait{display:inline-flex;align-items:center;gap:6px;margin-top:8px;min-height:34px;padding:4px 11px;border-radius:10px;border:1.5px dashed var(--line);background:transparent;color:var(--sub);font:inherit;font-size:13.5px;font-weight:700}
+.wait svg{width:15px;height:15px}.wait.lo{border:0;background:light-dark(#dff6e6,#163322);color:light-dark(#11713a,#7fdc9f)}.wait.md{border:0;background:light-dark(#fff1cf,#3a2e12);color:light-dark(#8a5a00,#f2c766)}.wait.hi{border:0;background:light-dark(#ffe0e0,#3d1a1d);color:light-dark(#b3212f,#ff9aa2)}
 html{overflow-x:hidden;background:var(--bg);touch-action:pan-x pan-y;overscroll-behavior:none;-webkit-text-size-adjust:100%}
 body{touch-action:pan-x pan-y;overscroll-behavior:none}
 .qhi{margin:14px 0 2px;font-weight:600;color:var(--c-on);opacity:.92}
@@ -645,7 +647,7 @@ function dayList(cid,di,readonly){const day=(S.dias[cid]||[])[di]||[];if(!day.le
   const mn=s.min||p.min;
   const c=CATS[p.cat]||CATS.propio,fan=p.f&&p.f.includes('disney')&&S.fan>=0;
   h+=`<div class="stop ${s.ok?'ok':''}" id="it-${p.id.replace(/[^a-z0-9-]/gi,'-')}"><time>${hm(t)}</time>${pinH(p)}<i>${i+1}</i></span>
-  <div><div class="nm">${esc(p.n)}</div><div class="meta">${p.pk?TIPO[p.tipo][4]+' · ':''}${dur(mn)}${p.cost?' · '+usd(p.cost)+' c/u':''}${p.pk&&has(p,'reserva')?' · <b>reservar</b>':''}${fan?' <span class="tag fav">'+I('heart')+' '+esc(fanName())+'</span>':''}</div>${p.pk&&p.tip?`<div class="ds">${esc(p.tip)}</div>`:''}${s.nota?`<div class="meta">${I('notebook-pen')} ${esc(s.nota)}</div>`:''}</div>
+  <div><div class="nm">${esc(p.n)}</div><div class="meta">${p.pk?TIPO[p.tipo][4]+' · ':''}${dur(mn)}${p.cost?' · '+usd(p.cost)+' c/u':''}${p.pk&&has(p,'reserva')?' · <b>reservar</b>':''}${fan?' <span class="tag fav">'+I('heart')+' '+esc(fanName())+'</span>':''}</div>${p.pk&&p.tip?`<div class="ds">${esc(p.tip)}</div>`:''}${p.pk?espTag(p.id):''}${s.nota?`<div class="meta">${I('notebook-pen')} ${esc(s.nota)}</div>`:''}</div>
   ${readonly?'':`<div class="acts"><button data-st="ok" data-i="${i}" aria-label="Hecho">${s.ok?I('rotate-ccw'):I('check')}</button><button data-st="menu" data-i="${i}" aria-label="Opciones">${I('ellipsis')}</button></div>`}</div>`;
   t+=mn;prev=p});
  return h+`<p class="sub sm" style="margin:8px 0 0">Terminan cerca de las ${hm(t)}.</p>`}
@@ -836,6 +838,19 @@ function vPapeles(){const g={};S.docs.forEach(d=>{(g[d.tipo]=g[d.tipo]||[]).push
  ${CHECK.map(c=>`<label class="chk ${S.check['pre:'+c[0]]?'done':''}"><input type="checkbox" data-chk="pre:${c[0]}" ${S.check['pre:'+c[0]]?'checked':''}><span>${esc(c[1])}</span></label>`).join('')}</div>`}
 
 const PKTAG={must:['star','Imperdible',''],fuerte:['zap','Fuerte','gy'],agua:['droplets','Te mojás','gy'],temprano:['sunrise','A primera hora','gr'],reserva:['clock','Reservar antes','gr'],noche:['moon','De noche','gy'],verificar:['triangle-alert','Chequear si está abierto','']};
+/* Esperas vistas en la app oficial de Disney (capturas de Gaby, 3 de diciembre de 2026, ~20 h de Orlando). Solo las que se pudieron ubicar sin dudas en el mapa. */
+const ESPT='2026-12-03T20:10';
+const ESP={'mk:tron-lightcycle-run':30,'mk:space-mountain':30,'mk:tomorrowland-speedway':5,'mk:big-thunder-mountain-railroad':10,'mk:haunted-mansion':13,'mk:jungle-cruise':35,'mk:pirates-of-the-caribbean':5,
+ 'ep:guardians-of-the-galaxy-cosmic-rewind':95,'ep:test-track':45,'ep:spaceship-earth':25,'ep:mission-space':15,'ep:soarin':55,'ep:living-with-the-land':5,'ep:journey-into-imagination-with-figment':5,'ep:frozen-ever-after':55,'ep:gran-fiesta-tour-starring-the-three-caba':15,'ep:reflections-of-china':15,'ep:canada-far-and-wide':15,
+ 'hs:slinky-dog-dash':50,'hs:toy-story-mania':35,'hs:alien-swirling-saucers':10,'hs:the-twilight-zone-tower-of-terror':20,'hs:rock-n-roller-coaster':35,'hs:star-wars-rise-of-the-resistance':25,'hs:millennium-falcon-smugglers-run':10,'hs:star-tours-the-adventures-continue':5};
+const espOf=id=>{const u=(S.esperas||{})[id];if(u)return u;return ESP[id]!=null?{m:ESP[id],t:ESPT,app:1}:null};
+const espTxt=e=>{const d=new Date(e.t);if(e.app)return `${e.m} min de espera · 3 dic a la noche`;return `${e.m} min de espera · ${d.getDate()} ${['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'][d.getMonth()]}, ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')} h`};
+const espTag=(id,btn)=>{const e=espOf(id),P=place(id);if(!e&&!(btn&&P&&['atr','show','pers'].includes(P.tipo)))return '';const cl=e?(e.m>=60?'hi':e.m>=30?'md':'lo'):'';
+ return `<button class="wait ${cl}" data-esp="${esc(id)}" aria-label="Anotar espera">${I('clock')} ${e?espTxt(e):'Anotar espera'}</button>`};
+function espModal(id){const p=place(id),e=espOf(id);modal(`<div class="row"><h2 class="sp">Espera en ${esc(p.n)}</h2><button class="ic" data-close aria-label="Cerrar">${I('x')}</button></div>
+ <p class="sub sm">Copien el número que muestra la app de Disney. Queda anotado con el día y la hora.${e?' Ahora dice '+espTxt(e)+(e.app?' (de tus capturas)':'')+'.':''}</p>
+ <label class="f" for="espm">Minutos de espera</label><input id="espm" type="number" inputmode="numeric" min="0" max="300" value="${e?e.m:''}">
+ <div class="row" style="margin-top:14px;gap:8px">${(S.esperas||{})[id]?'<button class="btn ghost" data-act="espdel" style="flex:0 0 auto;width:auto">Borrar</button>':''}<button class="btn" data-act="espsave" data-id="${esc(id)}">Guardar</button></div>`)}
 const pkTags=p=>{const o=[];for(const[k,[ic,tx,cl]]of Object.entries(PKTAG))if(has(p,k))o.push(`<span class="tag ${cl}">${I(ic)} ${tx}</span>`);
  if(has(p,'fan')&&S.fan>=0)o.splice(1,0,`<span class="tag">${I('heart')} ${esc(fanName())}</span>`);
  if(has(p,'ll'))o.push(`<span class="tag gr">${I('ticket')} ${['usf','ioa','epic','cw'].includes(p.pk)?'Express Pass':'Lightning Lane'}</span>`);
@@ -855,9 +870,10 @@ function vParque(k){const P=PK[k],park=BYID[k],g=GUIDE[k],W=S.quiero||{};const i
  ${full?`<div class="plan"><h3>Plan del día en el parque</h3><p class="sm" style="margin:6px 0 12px">Toquen ${I('heart')} en lo que quieran sí o sí. El plan suma lo imperdible${S.fan>=0?' y lo de '+esc(fanName()):''}, ordena por zonas para caminar menos, pone almuerzo y un snack, y deja el show de la noche para el final.${nW?' Ya marcaron '+nW+'.':''}</p><button class="btn" data-plan="${k}">Armar el día en ${esc(P.n)}</button></div>`:''}
  <div class="stick"><div class="chips"><button class="chip ${!ft?'on':''}" data-pt="">Todo</button>${[['atr','Atracciones'],['show','Shows y personajes'],['comer','Comer y tomar'],['tienda','Tiendas']].map(([a,b])=>`<button class="chip ${ft===a?'on':''}" data-pt="${a}">${b}</button>`).join('')}</div>
  <div class="chips"><button class="chip ${ui.pm?'on':''}" data-pm="1">${I('star')} Lo imperdible</button><button class="chip ${!z?'on':''}" data-pz="">Todas las zonas</button>${Object.entries(P.z).map(([a,b])=>`<button class="chip ${z===a?'on':''}" data-pz="${a}">${esc(b[0])}</button>`).join('')}</div></div>
+ ${its.some(p=>espOf(p.id))?`<p class="sm sub" style="margin:12px 0 0">${I('clock')} Las esperas de colores salen de la app de Disney el 3 de diciembre, cerca de las 20 h de Orlando: de día suelen ser más largas. Toquen una para anotar la que vean en el momento.</p>`:''}
  ${Object.entries(P.z).map(([zk,zv])=>{const l=flat.filter(p=>p.zona===zk);if(!l.length)return '';return `<h2 class="pkz">${esc(zv[0])}</h2><div>${l.map(p=>{const pr=(p.f.match(/\bp(\d)\b/)||[])[1];return `<div class="prow" id="it-${p.id.replace(/[^a-z0-9-]/gi,'-')}">
   <span class="nb" style="background:${CATS[p.cat].c}">${num.get(p.id)}</span>
-  <div><b>${esc(p.n)}</b><div class="sub sm">${TIPO[p.tipo][4]} · ${dur(p.min)}${pr?' · '+'$'.repeat(+pr):''}${inDay[p.id]?' · en el día '+inDay[p.id]:''}</div>${p.tip?`<p>${esc(p.tip)}</p>`:''}${pkTags(p)}</div>
+  <div><b>${esc(p.n)}</b><div class="sub sm">${TIPO[p.tipo][4]} · ${dur(p.min)}${pr?' · '+'$'.repeat(+pr):''}${inDay[p.id]?' · en el día '+inDay[p.id]:''}</div>${p.tip?`<p>${esc(p.tip)}</p>`:''}${pkTags(p)}${espTag(p.id,1)}</div>
   <div class="bt"><button class="q ${W[p.id]?'on':''}" data-quiero="${esc(p.id)}" aria-pressed="${W[p.id]?'true':'false'}" aria-label="Lo queremos hacer">${I('heart')}</button><button class="add" data-addp="${esc(p.id)}" aria-label="Agregar a un día">＋</button></div></div>`}).join('')}</div>`}).join('')||'<p class="sub">Nada con ese filtro.</p>'}
  <p class="sub sm" style="margin-top:24px">Mapa: © colaboradores de OpenStreetMap (ODbL), vía Protomaps. Los puntos sin ubicación exacta se muestran en el centro de su zona.</p>`}
 async function uploadImg(id,file){if(!assets){toast('Para subir imágenes tenés que ser editor de la app');return}if(!file)return;if(file.size>20*1024*1024){toast('La imagen pesa más de 20 MB');return}toast('Subiendo…');
@@ -957,7 +973,10 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,a[data-go
   if(d.qz==='skip'){S.armar=S.armar||{};S.armar[z.cid]={skip:1,ok:1};(S.dias[z.cid]||[]).forEach((x,i)=>{if(x.length>1&&!PK[x[0].id])optimize(z.cid,i)});ui.qz=null;save()}
   if(d.qz==='cancel')ui.qz=null;
   render();const q=$('.quiz')||$('#map');if(q)window.scrollTo(0,Math.max(0,q.getBoundingClientRect().top+scrollY-12));return}
+ if(d.esp){espModal(d.esp);return}
  const a=d.act;if(!a)return;
+ if(a==='espsave'){const v=val('espm').trim(),n=Math.round(+v);if(v===''||!(n>=0&&n<=300)){toast('Poné los minutos, de 0 a 300');$('#espm').focus();return}S.esperas=S.esperas||{};const n0=new Date();S.esperas[d.id]={m:n,t:new Date(n0-n0.getTimezoneOffset()*6e4).toISOString().slice(0,16)};save();closeModal();render();toast('Espera anotada');return}
+ if(a==='espdel'){const id=$('[data-act=espsave]').dataset.id;delete S.esperas[id];save();closeModal();render();return}
  if(a==='quiz'){qInit(ui.city,true);render();window.scrollTo(0,0);return}
  if(a==='bigmap'){const b=location.hash.startsWith('#parque-')?ui.pkList:ui.bigList;if(!b)return;modal(`<div class="row"><h2 class="sp">${esc(b.city?CITIES[b.city].n:PK[b.k].n)}</h2><button class="ic" data-close aria-label="Cerrar">${I('x')}</button></div><div class="bigmap" id="bigm"></div><p class="sub sm" style="margin:8px 0 0">Deslizá para recorrer el mapa. Tocá un punto para verlo en la lista.</p>`);if(b.city)cityDraw($('#bigm'),b.city,b.list,{route:true,big:true});else parkDraw($('#bigm'),b.k,b.list,{route:b.route,big:true});return}
  if(a==='prefs')openOb();
