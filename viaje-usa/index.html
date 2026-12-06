@@ -131,9 +131,9 @@ a{color:var(--g)}
 .pass .pm .n span{font-size:13px;color:var(--sub)}
 .pass .pm .d{font-size:14px;color:var(--sub)}
 .pass .pm .al{grid-column:1/-1;font-size:14px;margin-top:6px;display:flex;gap:6px;align-items:center}
-.figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:16px}
+.figs{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,.9fr) minmax(0,1.5fr);gap:8px;margin-top:16px}
 .figs div{background:var(--surf);border-radius:16px;padding:12px}
-.figs b{display:block;font-family:Archivo,sans-serif;font-stretch:115%;font-weight:800;font-size:clamp(18px,5vw,26px);white-space:nowrap;line-height:1.1}
+.figs b{display:block;font-family:Archivo,sans-serif;font-stretch:115%;font-weight:800;font-size:clamp(17px,4.6vw,26px);white-space:nowrap;line-height:1.1}
 .figs span{font-size:13px;color:var(--sub)}
 /* días */
 .dband{background:var(--c);color:var(--c-on);padding-bottom:6px}
@@ -220,7 +220,11 @@ details.tipbox[open]{padding-bottom:14px}
 .track{grid-column:1/-1;height:10px;border-radius:99px;background:var(--line);overflow:hidden}
 .track i{display:block;height:100%;border-radius:99px}
 .num{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:700;text-align:right}
-.fx{display:grid;grid-template-columns:30px minmax(0,1fr) 7.5em 40px;gap:8px;align-items:center;padding:6px 0}
+.fx{display:grid;grid-template-columns:30px minmax(0,1fr) 7.5em 40px;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.fx:last-of-type{border-bottom:0}
+.fx textarea{grid-column:2/5;resize:none;padding:9px 10px;line-height:1.3;font-size:16px;min-height:0}
+.fx .amt{grid-column:3}
+.fx.sub{border-bottom:0}
 .fx input{padding:9px 10px}
 .fx input[type=checkbox],.chk input{width:24px;height:24px;accent-color:var(--g);padding:0}
 .chk{display:flex;gap:12px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--line);cursor:pointer}
@@ -828,10 +832,10 @@ function vPlata(){const b=budget();const rows=[['Entradas y actividades',b.act,'
  <span class="sub">${usd(b.total/2)} por persona${S.cotiz?' · '+ars(b.total*S.cotiz)+' en total':''}</span>${b.tent?`<p class="sub sm" style="margin:8px 0 0">No incluye ${cities().filter(c=>c.tent).map(c=>CITIES[c.id].n).join(' ni ')} (tentativo): sumaría unos ${usd(b.tent)} más entre entradas y comida.</p>`:''}</section>
  <div class="sheet"><h2 style="margin-bottom:6px">En qué se va</h2>${rows.map(r=>`<div class="brow"><span>${r[0]}</span><span class="num">${usd(r[1])}</span><div class="track"><i style="width:${r[1]/mx*100}%;background:${r[2]}"></i></div></div>`).join('')}
  ${cats.length?`<details class="guide"><summary>Actividades por categoría</summary>${cats.map(([k,v])=>`<div class="row sm" style="padding:4px 0"><span>${I(CATS[k].e)} ${CATS[k].n}</span><span class="sp"></span><span class="num">${usd(v)}</span></div>`).join('')}</details>`:''}
- <p class="sub sm" style="margin-top:10px">Las entradas salen de los lugares del itinerario (precios estimados; los parques con impuestos: Disney US$ 143, Universal US$ 105 y Epic Universe US$ 155 el 15 o 16 de agosto (US$ 145 + impuesto), por persona por día). Restaurantes, cafés y bares no suman acá: ya están dentro de la comida por día. Si agregan o sacan lugares, se actualiza solo.</p></div>
+ <p class="sub sm" style="margin-top:10px">Las entradas salen de los lugares del itinerario (precios estimados; los parques con impuestos: Disney US$ 143 por día y Epic Universe US$ 155 el 16 de agosto (US$ 145 + impuesto), por persona). Restaurantes, cafés y bares no suman acá: ya están dentro de la comida por día. Si agregan o sacan lugares, se actualiza solo.</p></div>
  <div class="sheet"><div class="row"><h2>Gastos fijos</h2><span class="sp"></span><span class="sub sm">Pagado: <b class="num">${usd(b.paid)}</b></span></div>
  <div class="fx sub sm" style="padding-bottom:0"><span>${I('check')}</span><span>Concepto</span><span>US$ total</span><span></span></div>
- ${S.fijos.map(f=>`<div class="fx"><input type="checkbox" data-fx="${f.id}" data-k="p" ${f.p?'checked':''} aria-label="Pagado"><input data-fx="${f.id}" data-k="n" value="${esc(f.n)}" aria-label="Concepto"><input data-fx="${f.id}" data-k="m" inputmode="decimal" value="${f.m||''}" placeholder="0" aria-label="Monto"><button class="ic" data-fxdel="${f.id}" aria-label="Borrar">${I('x')}</button></div>`).join('')}
+ ${S.fijos.map(f=>`<div class="fx"><input type="checkbox" data-fx="${f.id}" data-k="p" ${f.p?'checked':''} aria-label="Pagado"><textarea data-fx="${f.id}" data-k="n" rows="${Math.max(1,Math.ceil((f.n||'').length/30))}" aria-label="Concepto">${esc(f.n)}</textarea><input class="amt" data-fx="${f.id}" data-k="m" inputmode="decimal" value="${f.m||''}" placeholder="0" aria-label="Monto"><button class="ic" data-fxdel="${f.id}" aria-label="Borrar">${I('x')}</button></div>`).join('')}
  <button class="mini plain" data-act="fxadd" style="margin-top:8px">＋ Agregar gasto</button></div>
  <div class="sheet stack"><h2>Ajustes</h2><label class="f" for="food">Comida por persona por día (US$)</label><input id="food" inputmode="decimal" value="${S.comidaPP||''}" placeholder="${({budget:45,mid:80,splurge:140})[S.gasto]} según su forma de gastar">
  <label class="f" for="cotiz">Cotización del dólar en pesos (opcional)</label><input id="cotiz" inputmode="decimal" value="${S.cotiz||''}" placeholder="Para ver el total en pesos"></div>`}
