@@ -283,7 +283,7 @@ const RAW=[
 ['ak','orl','Animal Kingdom','parques',28.3553,-81.5901,540,143,3,3,'full disney','Pandora (Avatar) y el safari. Abre y cierra temprano: arrancá ahí.'],
 ['usf','orl','Universal Studios Florida','parques',28.4752,-81.4664,600,105,3,2,'full','Diagon Alley de Harry Potter. El Hogwarts Express te lleva a Islands of Adventure (entrada park-to-park).'],
 ['ioa','orl','Islands of Adventure','parques',28.4711,-81.4716,600,105,3,2,'full',"Hogsmeade, Hagrid's y VelociCoaster."],
-['epic','orl','Epic Universe','parques',28.4405,-81.4466,600,105,3,2,'full','El parque nuevo de Universal (2025): mundo de Nintendo, Ministerio de Magia y Cómo entrenar a tu dragón.'],
+['epic','orl','Epic Universe','parques',28.4405,-81.4466,600,185,3,2,'full','El parque nuevo de Universal (2025): mundo de Nintendo, Ministerio de Magia y Cómo entrenar a tu dragón.'],
 ['ksc','orl','Kennedy Space Center','museos',28.524,-80.651,420,85,2,1,'full','A 1 h en auto. Cohetes reales y el transbordador Atlantis.'],
 ['ds','orl','Disney Springs','outlets',28.371,-81.515,180,0,1,3,'disney noche','Entrada libre: World of Disney, comida y paseo de noche.'],
 ['vin','orl','Orlando Vineland Premium Outlets','outlets',28.3887,-81.491,210,0,1,3,'','El outlet más cerca de Disney. Pedí la cuponera VIP en informes.'],
@@ -730,7 +730,7 @@ function SKY(){let r=7;const R=()=>(r=r*16807%2147483647)/2147483647;let ny='',w
 const pass=c=>{const a=c.aloja,np=(S.dias[c.id]||[]).filter(d=>d[0]&&PK[d[0].id]&&has(BYID[d[0].id],'full')).length,d0=dateOf(c.id,0),d1=dateOf(c.id,c.dias-1);
  const al=a&&a.tipo==='pendiente'?'Sin reservar · base en '+esc(sugZona(c.id)[0]):a&&a.tipo?esc(a.nombre||({hotel:'Hotel',airbnb:'Airbnb',amigos:'Casa de amigos'})[a.tipo]):'Alojamiento sin cargar';
  return `<a class="pass c-${c.id}" href="#dias" data-gocity="${c.id}"><div class="stub"><b>${CITIES[c.id].code}</b>${I(CITIES[c.id].e)}</div>
- <div class="pm"><h3>${CITIES[c.id].n}${c.tent?' <span class="tentag">Tentativo</span>':''}</h3><div class="n"><b>${c.dias}</b><span>días</span></div><div class="d">${d0?fdate(d0)+' → '+fdate(d1):'Fechas a definir'}${np?' · '+np+(np>1?' parques':' parque'):''}</div>
+ <div class="pm"><h3>${CITIES[c.id].n}${c.tent?' <span class="tentag">Tentativo</span>':''}</h3><div class="n"><b>${c.dias}</b><span>${c.dias===1?'día':'días'}</span></div><div class="d">${d0?fdate(d0)+' → '+fdate(d1):'Fechas a definir'}${np?' · '+np+(np>1?' parques':' parque'):''}</div>
  <div class="al">${I(a&&a.tipo&&a.tipo!=='pendiente'?'bed-double':'clock')} <span>${al}</span></div></div></a>`};
 function vViaje(){const cs=cities();const tot=cs.filter(c=>!c.tent).reduce((a,c)=>a+c.dias,0),tt=cs.filter(c=>c.tent).reduce((a,c)=>a+c.dias,0);const nl=Object.values(S.dias).flat(2).length;
  let cd='';if(S.inicio){const[y,m,d]=S.inicio.split('-').map(Number);const n=Math.ceil((new Date(y,m-1,d)-new Date(new Date().toDateString()))/864e5);cd=n>0?`Faltan ${n} días`:n>-tot?`¡Día ${1-n} del viaje!`:'Viaje terminado'}
@@ -826,7 +826,7 @@ function vPlata(){const b=budget();const rows=[['Entradas y actividades',b.act,'
  <span class="sub">${usd(b.total/2)} por persona${S.cotiz?' · '+ars(b.total*S.cotiz)+' en total':''}</span>${b.tent?`<p class="sub sm" style="margin:8px 0 0">No incluye ${cities().filter(c=>c.tent).map(c=>CITIES[c.id].n).join(' ni ')} (tentativo): sumaría unos ${usd(b.tent)} más entre entradas y comida.</p>`:''}</section>
  <div class="sheet"><h2 style="margin-bottom:6px">En qué se va</h2>${rows.map(r=>`<div class="brow"><span>${r[0]}</span><span class="num">${usd(r[1])}</span><div class="track"><i style="width:${r[1]/mx*100}%;background:${r[2]}"></i></div></div>`).join('')}
  ${cats.length?`<details class="guide"><summary>Actividades por categoría</summary>${cats.map(([k,v])=>`<div class="row sm" style="padding:4px 0"><span>${I(CATS[k].e)} ${CATS[k].n}</span><span class="sp"></span><span class="num">${usd(v)}</span></div>`).join('')}</details>`:''}
- <p class="sub sm" style="margin-top:10px">Las entradas salen de los lugares del itinerario (precios estimados; los parques con impuestos: Disney US$ 143 y Universal US$ 105 por persona por día). Restaurantes, cafés y bares no suman acá: ya están dentro de la comida por día. Si agregan o sacan lugares, se actualiza solo.</p></div>
+ <p class="sub sm" style="margin-top:10px">Las entradas salen de los lugares del itinerario (precios estimados; los parques con impuestos: Disney US$ 143, Universal US$ 105 y Epic Universe unos US$ 185 en agosto, por persona por día). Restaurantes, cafés y bares no suman acá: ya están dentro de la comida por día. Si agregan o sacan lugares, se actualiza solo.</p></div>
  <div class="sheet"><div class="row"><h2>Gastos fijos</h2><span class="sp"></span><span class="sub sm">Pagado: <b class="num">${usd(b.paid)}</b></span></div>
  <div class="fx sub sm" style="padding-bottom:0"><span>${I('check')}</span><span>Concepto</span><span>US$ total</span><span></span></div>
  ${S.fijos.map(f=>`<div class="fx"><input type="checkbox" data-fx="${f.id}" data-k="p" ${f.p?'checked':''} aria-label="Pagado"><input data-fx="${f.id}" data-k="n" value="${esc(f.n)}" aria-label="Concepto"><input data-fx="${f.id}" data-k="m" inputmode="decimal" value="${f.m||''}" placeholder="0" aria-label="Monto"><button class="ic" data-fxdel="${f.id}" aria-label="Borrar">${I('x')}</button></div>`).join('')}
