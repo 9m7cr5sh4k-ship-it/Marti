@@ -27,6 +27,7 @@
 html,body{height:100%}
 .wait{display:inline-flex;align-items:center;gap:6px;margin-top:8px;min-height:34px;padding:4px 11px;border-radius:10px;border:1.5px dashed var(--line);background:transparent;color:var(--sub);font:inherit;font-size:13.5px;font-weight:700}
 .wait svg{width:15px;height:15px}.wait.lo{border:0;background:light-dark(#dff6e6,#163322);color:light-dark(#11713a,#7fdc9f)}.wait.md{border:0;background:light-dark(#fff1cf,#3a2e12);color:light-dark(#8a5a00,#f2c766)}.wait.hi{border:0;background:light-dark(#ffe0e0,#3d1a1d);color:light-dark(#b3212f,#ff9aa2)}
+.tentag{display:inline-block;vertical-align:middle;margin-left:6px;padding:2px 8px;border-radius:8px;background:rgba(255,255,255,.85);color:#111733;font:700 11px/1.4 Figtree,system-ui,sans-serif;letter-spacing:.02em;text-transform:uppercase}
 html{overflow-x:hidden;background:var(--bg);touch-action:pan-x pan-y;overscroll-behavior:none;-webkit-text-size-adjust:100%}
 body{touch-action:pan-x pan-y;overscroll-behavior:none}
 .qhi{margin:14px 0 2px;font-weight:600;color:var(--c-on);opacity:.92}
@@ -729,15 +730,15 @@ function SKY(){let r=7;const R=()=>(r=r*16807%2147483647)/2147483647;let ny='',w
 const pass=c=>{const a=c.aloja,np=(S.dias[c.id]||[]).filter(d=>d[0]&&PK[d[0].id]&&has(BYID[d[0].id],'full')).length,d0=dateOf(c.id,0),d1=dateOf(c.id,c.dias-1);
  const al=a&&a.tipo==='pendiente'?'Sin reservar · base en '+esc(sugZona(c.id)[0]):a&&a.tipo?esc(a.nombre||({hotel:'Hotel',airbnb:'Airbnb',amigos:'Casa de amigos'})[a.tipo]):'Alojamiento sin cargar';
  return `<a class="pass c-${c.id}" href="#dias" data-gocity="${c.id}"><div class="stub"><b>${CITIES[c.id].code}</b>${I(CITIES[c.id].e)}</div>
- <div class="pm"><h3>${CITIES[c.id].n}</h3><div class="n"><b>${c.dias}</b><span>días</span></div><div class="d">${d0?fdate(d0)+' → '+fdate(d1):'Fechas a definir'}${np?' · '+np+(np>1?' parques':' parque'):''}</div>
+ <div class="pm"><h3>${CITIES[c.id].n}${c.tent?' <span class="tentag">Tentativo</span>':''}</h3><div class="n"><b>${c.dias}</b><span>días</span></div><div class="d">${d0?fdate(d0)+' → '+fdate(d1):'Fechas a definir'}${np?' · '+np+(np>1?' parques':' parque'):''}</div>
  <div class="al">${I(a&&a.tipo&&a.tipo!=='pendiente'?'bed-double':'clock')} <span>${al}</span></div></div></a>`};
-function vViaje(){const cs=cities();const tot=cs.reduce((a,c)=>a+c.dias,0);const nl=Object.values(S.dias).flat(2).length;
+function vViaje(){const cs=cities();const tot=cs.filter(c=>!c.tent).reduce((a,c)=>a+c.dias,0),tt=cs.filter(c=>c.tent).reduce((a,c)=>a+c.dias,0);const nl=Object.values(S.dias).flat(2).length;
  let cd='';if(S.inicio){const[y,m,d]=S.inicio.split('-').map(Number);const n=Math.ceil((new Date(y,m-1,d)-new Date(new Date().toDateString()))/864e5);cd=n>0?`Faltan ${n} días`:n>-tot?`¡Día ${1-n} del viaje!`:'Viaje terminado'}
  const b=budget();
  return `<section class="hero bleed top"><div class="row"><div class="sync" id="sync"><i></i><span>${syncLabel()}</span></div><span class="sp"></span><button class="mini" data-act="prefs">${I('sliders-horizontal')} Preferencias</button></div>
- <p class="who">${esc(S.nombres.join(' y '))} · ${cs.map(c=>CITIES[c.id].n).join(', ')}</p><h1>${cd?esc(cd):'Nuestro viaje a Estados Unidos'}</h1>${SKY()}</section>
+ <p class="who">${esc(S.nombres.join(' y '))} · ${cs.map(c=>CITIES[c.id].n+(c.tent?' (tentativo)':'')).join(', ')}</p><h1>${cd?esc(cd):'Nuestro viaje a Estados Unidos'}</h1>${SKY()}</section>
  <div class="passes">${cs.map(pass).join('')}</div>
- <div class="figs"><div><b>${tot}</b><span>días</span></div><div><b>${nl}</b><span>paradas</span></div><div><b>${usd(b.total)}</b><span>estimado</span></div></div>
+ <div class="figs"><div><b>${tot}</b><span>días${tt?' (+'+tt+' tentativo)':''}</span></div><div><b>${nl}</b><span>paradas</span></div><div><b>${usd(b.total)}</b><span>estimado</span></div></div>
  <h2 class="sec">Fechas</h2><label class="f" for="ini">Primer día del viaje</label><input type="date" id="ini" value="${esc(S.inicio)}">
  ${S.inicio?'':'<p class="sub sm">Con la fecha, cada día del itinerario muestra su fecha y se eligen solos los planes de temporada.</p>'}
  <h2 class="sec">Alojamientos</h2><div class="stack">${cs.map(c=>{const a=c.aloja;return `<div class="card c-${c.id}" style="border-left:6px solid var(--c)"><div class="row"><h3>${CITIES[c.id].n}</h3><span class="sp"></span><button class="mini plain" data-aloja-ed="${c.id}">${a&&a.tipo?'Editar':'Agregar'}</button></div>
@@ -781,7 +782,8 @@ function vDias(){const cs=cities();if(!cs.length)return '<h1>Días</h1><p class=
  <div class="seg">${cs.map(x=>`<button class="${x.id===c.id?'on':''}" data-city="${x.id}">${CITIES[x.id].n}</button>`).join('')}</div>
  <p class="qhi">${ui.qz.redo?'Rearmemos':'Armemos'} ${CITIES[c.id].n} juntas: unas preguntas y listo.</p></section>${vQuiz(c)}`;
  return `<section class="dband bleed top c-${c.id}"><div class="row" style="margin-top:4px"><h1>${CITIES[c.id].n}</h1><span class="sp"></span><span class="code">${CITIES[c.id].code}</span></div>
- <div class="seg">${cs.map(x=>`<button class="${x.id===c.id?'on':''}" data-city="${x.id}">${CITIES[x.id].n}</button>`).join('')}</div>
+ <div class="seg">${cs.map(x=>`<button class="${x.id===c.id?'on':''}" data-city="${x.id}">${CITIES[x.id].n}${x.tent?'?':''}</button>`).join('')}</div>
+ ${c.tent?`<p class="qhi">Tentativo: ${c.dias} ${c.dias===1?'día':'días'} como máximo, si les da el tiempo. No se suma al presupuesto.</p>`:''}
  <div class="chips">${Array.from({length:c.dias},(_,i)=>{const d=dateOf(c.id,i);const p0=place(((S.dias[c.id]||[])[i]||[])[0]?.id||'');return `<button class="chip ${i===ui.day?'on':''}" data-day="${i}"><span>Día ${i+1}<small>${p0&&SHORT[p0.id]?SHORT[p0.id]:d?fdate(d):' '}</small></span></button>`}).join('')}</div></section>
  <div class="dhead"><h2>Día ${ui.day+1}</h2><span class="sub">${dt?fdate(dt):''}</span><span class="sp"></span><span class="num sm">${cost?usd(cost)+' los dos':''}</span></div>
  <div class="fig" id="map"></div>
@@ -810,15 +812,17 @@ function vExplorar(){const cs=cities();if(!ui.ecity||!cs.find(c=>c.id===ui.ecity
  ${PK[p.id]?`<a class="btn ghost" href="#parque-${p.id}" style="margin-top:10px">${I('map')} Mapa y todo lo de ${esc(PK[p.id].n)}</a>`:''}
  <div class="ft"><a class="lnk" href="${searchUrl(p)}">${I('map-pin')} Ver en Google Maps</a>${imgBtn(p.id)}</div></article>`}).join('')||'<p class="sub">No hay lugares con ese filtro.</p>'}</div>`}
 
-function budget(){const trav=2,days=cities().reduce((a,c)=>a+c.dias,0);const food=S.comidaPP||({budget:45,mid:80,splurge:140})[S.gasto];
- const byCat={};let act=0;for(const c of cities())(S.dias[c.id]||[]).flat().forEach(s=>{const p=place(s.id);if(p&&p.cost&&!(p.pk&&p.tipo!=='atr')){const v=p.cost*trav;act+=v;byCat[p.cat]=(byCat[p.cat]||0)+v}});
+function budget(){const trav=2,cs=cities().filter(c=>!c.tent),days=cs.reduce((a,c)=>a+c.dias,0);const food=S.comidaPP||({budget:45,mid:80,splurge:140})[S.gasto];
+ const byCat={};let act=0,tent=0;for(const c of cities().filter(c=>c.tent))(S.dias[c.id]||[]).flat().forEach(s=>{const p=place(s.id);if(p&&p.cost&&!(p.pk&&p.tipo!=='atr'))tent+=p.cost*trav});
+ for(const c of cities().filter(c=>c.tent))tent+=(S.comidaPP||({budget:45,mid:80,splurge:140})[S.gasto])*trav*c.dias;
+ for(const c of cs)(S.dias[c.id]||[]).flat().forEach(s=>{const p=place(s.id);if(p&&p.cost&&!(p.pk&&p.tipo!=='atr')){const v=p.cost*trav;act+=v;byCat[p.cat]=(byCat[p.cat]||0)+v}});
  const fx=S.fijos.reduce((a,f)=>a+(+f.m||0),0),paid=S.fijos.filter(f=>f.p).reduce((a,f)=>a+(+f.m||0),0);const comida=food*trav*days;
- return {act,byCat,fx,paid,comida,food,days,total:act+fx+comida}}
+ return {act,byCat,fx,paid,comida,food,days,tent,total:act+fx+comida}}
 function vPlata(){const b=budget();const rows=[['Entradas y actividades',b.act,'#7b3fe4'],['Comida ('+usd(b.food)+' por persona por día)',b.comida,'#e2502d'],['Fijos (vuelos, alojamiento, auto…)',b.fx,'#1e6b2c']];const mx=Math.max(...rows.map(r=>r[1]),1);
  const cats=Object.entries(b.byCat).sort((a,c)=>c[1]-a[1]);
  return `<h1>Plata</h1><p class="sub">Presupuesto para los dos, en dólares</p>
  <section class="hero money bleed" style="margin-top:14px;padding-top:18px;padding-bottom:20px"><span class="sub">Total estimado</span><div style="font:800 clamp(38px,11vw,56px)/1 Archivo,Figtree,system-ui,sans-serif;font-stretch:120%;letter-spacing:-.02em;margin:4px 0 6px;white-space:nowrap">${usd(b.total)}</div>
- <span class="sub">${usd(b.total/2)} por persona${S.cotiz?' · '+ars(b.total*S.cotiz)+' en total':''}</span></section>
+ <span class="sub">${usd(b.total/2)} por persona${S.cotiz?' · '+ars(b.total*S.cotiz)+' en total':''}</span>${b.tent?`<p class="sub sm" style="margin:8px 0 0">No incluye ${cities().filter(c=>c.tent).map(c=>CITIES[c.id].n).join(' ni ')} (tentativo): sumaría unos ${usd(b.tent)} más entre entradas y comida.</p>`:''}</section>
  <div class="sheet"><h2 style="margin-bottom:6px">En qué se va</h2>${rows.map(r=>`<div class="brow"><span>${r[0]}</span><span class="num">${usd(r[1])}</span><div class="track"><i style="width:${r[1]/mx*100}%;background:${r[2]}"></i></div></div>`).join('')}
  ${cats.length?`<details class="guide"><summary>Actividades por categoría</summary>${cats.map(([k,v])=>`<div class="row sm" style="padding:4px 0"><span>${I(CATS[k].e)} ${CATS[k].n}</span><span class="sp"></span><span class="num">${usd(v)}</span></div>`).join('')}</details>`:''}
  <p class="sub sm" style="margin-top:10px">Las entradas salen de los lugares del itinerario (precios estimados; los parques con impuestos: Disney US$ 143 y Universal US$ 105 por persona por día). Si agregan o sacan lugares, se actualiza solo.</p></div>
