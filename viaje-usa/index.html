@@ -812,10 +812,11 @@ function vExplorar(){const cs=cities();if(!ui.ecity||!cs.find(c=>c.id===ui.ecity
  ${PK[p.id]?`<a class="btn ghost" href="#parque-${p.id}" style="margin-top:10px">${I('map')} Mapa y todo lo de ${esc(PK[p.id].n)}</a>`:''}
  <div class="ft"><a class="lnk" href="${searchUrl(p)}">${I('map-pin')} Ver en Google Maps</a>${imgBtn(p.id)}</div></article>`}).join('')||'<p class="sub">No hay lugares con ese filtro.</p>'}</div>`}
 
+const MEAL=new Set(['foodie','dulce','cafe','bar']);
 function budget(){const trav=2,cs=cities().filter(c=>!c.tent),days=cs.reduce((a,c)=>a+c.dias,0);const food=S.comidaPP||({budget:45,mid:80,splurge:140})[S.gasto];
- const byCat={};let act=0,tent=0;for(const c of cities().filter(c=>c.tent))(S.dias[c.id]||[]).flat().forEach(s=>{const p=place(s.id);if(p&&p.cost&&!(p.pk&&p.tipo!=='atr'))tent+=p.cost*trav});
+ const byCat={};let act=0,tent=0;for(const c of cities().filter(c=>c.tent))(S.dias[c.id]||[]).flat().forEach(s=>{const p=place(s.id);if(p&&p.cost&&!(p.pk&&p.tipo!=='atr')&&!MEAL.has(p.cat))tent+=p.cost*trav});
  for(const c of cities().filter(c=>c.tent))tent+=(S.comidaPP||({budget:45,mid:80,splurge:140})[S.gasto])*trav*c.dias;
- for(const c of cs)(S.dias[c.id]||[]).flat().forEach(s=>{const p=place(s.id);if(p&&p.cost&&!(p.pk&&p.tipo!=='atr')){const v=p.cost*trav;act+=v;byCat[p.cat]=(byCat[p.cat]||0)+v}});
+ for(const c of cs)(S.dias[c.id]||[]).flat().forEach(s=>{const p=place(s.id);if(p&&p.cost&&!(p.pk&&p.tipo!=='atr')&&!MEAL.has(p.cat)){const v=p.cost*trav;act+=v;byCat[p.cat]=(byCat[p.cat]||0)+v}});
  const fx=S.fijos.reduce((a,f)=>a+(+f.m||0),0),paid=S.fijos.filter(f=>f.p).reduce((a,f)=>a+(+f.m||0),0);const comida=food*trav*days;
  return {act,byCat,fx,paid,comida,food,days,tent,total:act+fx+comida}}
 function vPlata(){const b=budget();const rows=[['Entradas y actividades',b.act,'#7b3fe4'],['Comida ('+usd(b.food)+' por persona por día)',b.comida,'#e2502d'],['Fijos (vuelos, alojamiento, auto…)',b.fx,'#1e6b2c']];const mx=Math.max(...rows.map(r=>r[1]),1);
@@ -825,7 +826,7 @@ function vPlata(){const b=budget();const rows=[['Entradas y actividades',b.act,'
  <span class="sub">${usd(b.total/2)} por persona${S.cotiz?' · '+ars(b.total*S.cotiz)+' en total':''}</span>${b.tent?`<p class="sub sm" style="margin:8px 0 0">No incluye ${cities().filter(c=>c.tent).map(c=>CITIES[c.id].n).join(' ni ')} (tentativo): sumaría unos ${usd(b.tent)} más entre entradas y comida.</p>`:''}</section>
  <div class="sheet"><h2 style="margin-bottom:6px">En qué se va</h2>${rows.map(r=>`<div class="brow"><span>${r[0]}</span><span class="num">${usd(r[1])}</span><div class="track"><i style="width:${r[1]/mx*100}%;background:${r[2]}"></i></div></div>`).join('')}
  ${cats.length?`<details class="guide"><summary>Actividades por categoría</summary>${cats.map(([k,v])=>`<div class="row sm" style="padding:4px 0"><span>${I(CATS[k].e)} ${CATS[k].n}</span><span class="sp"></span><span class="num">${usd(v)}</span></div>`).join('')}</details>`:''}
- <p class="sub sm" style="margin-top:10px">Las entradas salen de los lugares del itinerario (precios estimados; los parques con impuestos: Disney US$ 143 y Universal US$ 105 por persona por día). Si agregan o sacan lugares, se actualiza solo.</p></div>
+ <p class="sub sm" style="margin-top:10px">Las entradas salen de los lugares del itinerario (precios estimados; los parques con impuestos: Disney US$ 143 y Universal US$ 105 por persona por día). Restaurantes, cafés y bares no suman acá: ya están dentro de la comida por día. Si agregan o sacan lugares, se actualiza solo.</p></div>
  <div class="sheet"><div class="row"><h2>Gastos fijos</h2><span class="sp"></span><span class="sub sm">Pagado: <b class="num">${usd(b.paid)}</b></span></div>
  <div class="fx sub sm" style="padding-bottom:0"><span>${I('check')}</span><span>Concepto</span><span>US$ total</span><span></span></div>
  ${S.fijos.map(f=>`<div class="fx"><input type="checkbox" data-fx="${f.id}" data-k="p" ${f.p?'checked':''} aria-label="Pagado"><input data-fx="${f.id}" data-k="n" value="${esc(f.n)}" aria-label="Concepto"><input data-fx="${f.id}" data-k="m" inputmode="decimal" value="${f.m||''}" placeholder="0" aria-label="Monto"><button class="ic" data-fxdel="${f.id}" aria-label="Borrar">${I('x')}</button></div>`).join('')}
