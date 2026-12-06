@@ -484,9 +484,9 @@ function orderDay(list){if(list.length<3)return list;const late=list.filter(p=>p
  const first=rest.find(p=>p.cat==='cafe')||rest[0];const out=[first];rest=rest.filter(p=>p!==first);
  const nn=arr=>{while(arr.length){const last=out[out.length-1];arr.sort((a,b)=>km(last,a)-km(last,b));out.push(arr.shift())}};nn(rest);nn(late);return out}
 function buildCity(cid,n){
- const Q=(S.armar||{})[cid],QA=Q&&!Q.skip?Q:null,RT=(QA&&QA.ritmo)||S.ritmo,inQ=(k,id)=>!!(QA&&(QA[k]||[]).includes(id));
+ const Q=(S.armar||{})[cid],QA=Q&&!Q.skip?Q:null,RT=(QA&&QA.ritmo)||S.ritmo,inQ=(k,id)=>!!(QA&&(QA[k]||[]).includes(id));const CB=(S.ciudades.find(c=>c.id===cid)||{}).barato;
  const slots={slow:5,balanced:8,explorer:11}[RT];
- let pool=PLACES.filter(p=>p.city===cid&&!p.pk&&(S.intereses[p.cat]!=='no'||inQ('must',p.id)||inQ('full',p.id))&&season(p)!==false&&(!QA||!has(p,'full')||inQ('full',p.id)))
+ let pool=PLACES.filter(p=>p.city===cid&&!p.pk&&(S.intereses[p.cat]!=='no'||inQ('must',p.id)||inQ('full',p.id))&&season(p)!==false&&!(CB&&p.cost>20&&!inQ('must',p.id))&&(!QA||!has(p,'full')||inQ('full',p.id)))
   .map(p=>({p,s:score(p)+(inQ('must',p.id)||inQ('full',p.id)?100:0)+(QA&&(QA.mas||[]).includes(p.cat)?2:0)})).sort((a,b)=>b.s-a.s);
  const fulls=pool.filter(x=>x.p.f.includes('full'));
  let lim=cid==='orl'?(S.intereses.parques==='top'?n-Math.ceil(n/4):Math.round(n/2)):Math.floor(n/3);
