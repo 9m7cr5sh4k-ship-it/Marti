@@ -230,6 +230,9 @@ details.tipbox[open]{padding-bottom:14px}
 .pend .chk .tag{flex:none;margin-top:2px}
 .pop .ph,.pop .pd{width:100%}
 .brow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:8px 0}
+.pamtw{display:flex;align-items:center;gap:4px}
+.pamt{width:104px;text-align:right;padding:8px 10px;font-weight:800}
+.prng{grid-column:1/-1;width:100%;height:32px;margin:0;accent-color:var(--c);background:transparent}
 .track{grid-column:1/-1;height:10px;border-radius:99px;background:var(--line);overflow:hidden}
 .track i{display:block;height:100%;border-radius:99px}
 .num{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:700;text-align:right}
@@ -503,7 +506,7 @@ const usd2=n=>'US$ '+n.toLocaleString('es-AR',{minimumFractionDigits:2,maximumFr
 const ESTADO={r:['Reservado','gr'],c:['Cotizado','gr'],e:['Estimado','gy'],p:['Pendiente','']};
 const opUsd=o=>!S.pres.prime&&o.sp?o.sp:o.usd;
 function catBase(c){const o=c.el&&c.ops.find(o=>o.id===c.el);let v=o?opUsd(o):c.ops.reduce((a,o)=>a+opUsd(o),0)/c.ops.length;if(c.naf)v*=1+(+S.pres.colchon||0)/100;return v}
-const catVal=c=>catBase(c)*(c.modo==='pp'?2:1);
+const catCot=c=>catBase(c)*(c.modo==='pp'?2:1);const catVal=c=>c.man!=null?+c.man:catCot(c);const rmax=c=>Math.ceil(Math.max(catCot(c)*2,(+c.man||0)*1.25,300)/50)*50;
 function presTot(){const P=S.pres;const rows=P.cats.map(c=>({c,v:catVal(c)}));const aj=P.ajustes.filter(a=>a.on);const t=rows.reduce((a,r)=>a+r.v,0)+aj.reduce((a,x)=>a+x.usd,0);return {rows,aj,t}}
 const numIn=v=>{v=String(v).trim().replace(/\s/g,'');if(v.includes(','))v=v.replace(/\./g,'').replace(',','.');return +v||0};
 let S=DEF();
@@ -897,17 +900,19 @@ function vPlata(){const P=S.pres,{rows,t}=presTot();const mx=Math.max(...rows.ma
  const opRow=(c,o)=>{const on=c.el===o.id,u=opUsd(o);return `<button class="pop ${on?'on':''}" data-pel="${c.id}|${o.id}" aria-pressed="${on}"><span class="ph"><span class="pid">${esc(o.id)}${on?' · <span class="tag gr">'+I('check')+' Elegida</span>':''}</span><span class="pv num">${usd2(u)}${c.modo==='pp'?'<small>por persona</small>':''}</span></span><span class="pd"><b>${esc(o.d)}</b>
   <span class="sub sm">${esc(o.f)} · ${o.fc.split('-').reverse().join('/')} <span class="tag ${ESTADO[o.e][1]}">${ESTADO[o.e][0]}</span>${o.v23===true?' <span class="tag gr">Valija 23 kg</span>':o.v23===false?' <span class="tag gy">Sin valija</span>':''}</span>
   ${o.x?`<span class="sub sm">${esc(o.x)}</span>`:''}${o.sp?`<span class="sub sm">${P.prime?'Con Prime · sin Prime: '+usd2(o.sp):'Sin Prime · con Prime: '+usd2(o.usd)}</span>`:''}</span></button>`};
- const catBox=({c,v})=>{const n=c.ops.length,o=c.el&&c.ops.find(o=>o.id===c.el);const how=o?`Elegida: ${esc(o.id)}`:n>1?`Promedio de ${n} opciones`:esc(ESTADO[c.ops[0].e][0]);
-  const calc=(c.modo==='pp'?`${usd2(catBase(c))} × 2 personas`:'Total para los dos')+(c.naf&&+P.colchon?` · incluye ${P.colchon} % de colchón`:'');
-  return `<div class="pcat"><div class="brow"><span><b>${esc(c.n)}</b><span class="sub sm" style="display:block">${how} · ${calc}</span></span><span class="num">${usd2(v)}</span><div class="track"><i style="width:${v/mx*100}%;background:${c.col}"></i></div></div>
+ const catBox=({c,v})=>{const n=c.ops.length,o=c.el&&c.ops.find(o=>o.id===c.el),man=c.man!=null;const how=man?`Ajustado por ustedes · cotizado ${usd2(catCot(c))}`:(o?`Elegida: ${esc(o.id)}`:n>1?`Promedio de ${n} opciones`:esc(ESTADO[c.ops[0].e][0]))+' · '+(c.modo==='pp'?`${usd2(catBase(c))} × 2 personas`:'Total para los dos')+(c.naf&&+P.colchon?` · incluye ${P.colchon} % de colchón`:'');
+  return `<div class="pcat"><div class="brow"><span><b>${esc(c.n)}</b><span class="sub sm" style="display:block" data-phow="${c.id}">${how}</span></span>
+  <label class="pamtw"><span class="sub sm">US$</span><input class="pamt num" data-pamt="${c.id}" inputmode="decimal" aria-label="Monto de ${esc(c.n)} en dólares" value="${String(Math.round(v*100)/100).replace('.',',')}"></label>
+  <input type="range" class="prng" data-prng="${c.id}" min="0" max="${rmax(c)}" step="5" value="${Math.round(v)}" style="--c:${c.col}" aria-label="Deslizar el monto de ${esc(c.n)}"></div>
+  ${man?`<button class="mini plain" data-preset="${c.id}" style="margin:-4px 0 4px">Volver al cotizado (${usd2(catCot(c))})</button>`:''}
   <details class="guide"${ui.popen===c.id?' open':''} data-pdet="${c.id}"><summary>${n>1?`Ver las ${n} opciones`:'Ver detalle'}</summary>${c.ops.map(x=>opRow(c,x)).join('')}
   ${n>1?`<p class="sub sm" style="margin:6px 0 0">${o?`<button class="mini plain" data-pprom="${c.id}">Volver al promedio</button>`:'Toquen una opción para elegirla: reemplaza al promedio.'}</p>`:''}
   ${c.naf?`<label class="f" for="colchon">Colchón para la nafta (%)</label><input id="colchon" inputmode="decimal" value="${P.colchon}">`:''}</details></div>`};
  return `<h1>Plata</h1><p class="sub">Presupuesto para los dos, en dólares · cotizaciones del ${fd}</p>
- <section class="hero money bleed" style="margin-top:14px;padding-top:18px;padding-bottom:20px"><span class="sub">Total estimado (los dos)</span><div style="font:800 clamp(34px,10vw,56px)/1 Archivo,Figtree,system-ui,sans-serif;font-stretch:120%;letter-spacing:-.02em;margin:4px 0 6px;white-space:nowrap">${usd2(t)}</div>
- <span class="sub">${usd2(t/2)} por persona · ${ars(t*P.tc)} en total</span>
+ <section class="hero money bleed" style="margin-top:14px;padding-top:18px;padding-bottom:20px"><span class="sub">Total estimado (los dos)</span><div style="font:800 clamp(34px,10vw,56px)/1 Archivo,Figtree,system-ui,sans-serif;font-stretch:120%;letter-spacing:-.02em;margin:4px 0 6px;white-space:nowrap" id="ptot">${usd2(t)}</div>
+ <span class="sub" id="psub">${usd2(t/2)} por persona · ${ars(t*P.tc)} en total</span>
  <p class="sub sm" style="margin:8px 0 0">${I('triangle-alert')} Incluye estimados: hay ${P.pend.length} cosas para confirmar abajo.</p></section>
- <div class="sheet"><h2 style="margin-bottom:6px">En qué se va</h2>${rows.map(catBox).join('')}
+ <div class="sheet"><h2 style="margin-bottom:4px">En qué se va</h2><p class="sub sm" style="margin:0 0 6px">Deslicen la barra o escriban el monto: el total y el plan de ahorro se acomodan solos.</p>${rows.map(catBox).join('')}
  ${P.ajustes.map(a=>`<label class="chk ${a.on?'done':''}" style="border-top:1px dashed var(--line)"><input type="checkbox" data-paj="${a.id}" ${a.on?'checked':''}><span><b>Ajuste sugerido</b> · ${esc(a.n)}<span class="sub sm" style="display:block">${a.on?'Sumado al total':'No suma al total'}: +${usd2(a.usd)}</span></span></label>`).join('')}</div>
  <div class="sheet stack"><h2>Opciones</h2>
  <label class="chk"><input type="checkbox" id="prime" ${P.prime?'checked':''}><span><b>Pasajes con Prime</b><span class="sub sm" style="display:block">Si no tienen Prime, apáguenlo y se usa el precio sin descuento.</span></span></label>
@@ -1058,7 +1063,8 @@ function alojaModal(cid){const c=S.ciudades.find(x=>x.id===cid),a=c.aloja||{tipo
 const val=id=>($('#'+id)||{}).value||'';
 document.addEventListener('toggle',e=>{const d=e.target;if(d.dataset&&d.dataset.pdet){if(d.open)ui.popen=d.dataset.pdet;else if(ui.popen===d.dataset.pdet)ui.popen=null}},true);
 document.addEventListener('click',e=>{const t=e.target.closest('button,a[data-gocity]');if(!t||t.closest('#ob'))return;const d=t.dataset;
- if(d.pel){const[ci,oi]=d.pel.split('|');const c=S.pres.cats.find(x=>x.id===ci);c.el=c.el===oi&&c.ops.length>1?null:oi;if(c.ops.length===1)c.el=null;ui.popen=ci;save();render();return}
+ if(d.pel){const[ci,oi]=d.pel.split('|');const c=S.pres.cats.find(x=>x.id===ci);c.el=c.el===oi&&c.ops.length>1?null:oi;if(c.ops.length===1)c.el=null;c.man=null;ui.popen=ci;save();render();return}
+ if(d.preset){S.pres.cats.find(x=>x.id===d.preset).man=null;save();render();return}
  if(d.pprom){S.pres.cats.find(x=>x.id===d.pprom).el=null;ui.popen=d.pprom;save();render();return}
  if(d.gocity){ui.city=d.gocity;ui.day=0;return}
  if(d.city){ui.city=d.city;ui.day=0;render();return}
@@ -1133,6 +1139,10 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,a[data-go
 document.addEventListener('input',e=>{const t=e.target;if(t.closest('#ob'))return;
  if(t.id==='tc'){S.pres.tc=numIn(t.value);save();return}
  if(t.id==='colchon'){S.pres.colchon=numIn(t.value);save();return}
+ if(t.dataset.prng||t.dataset.pamt){const id=t.dataset.prng||t.dataset.pamt,c=S.pres.cats.find(x=>x.id===id),v=t.dataset.prng?+t.value:numIn(t.value);c.man=Math.max(0,v);save();
+  if(t.dataset.prng){const a=document.querySelector(`[data-pamt="${id}"]`);if(a)a.value=String(v).replace('.',',')}else{const r=document.querySelector(`[data-prng="${id}"]`);if(r){if(v>+r.max)r.max=Math.ceil(v*1.25/50)*50;r.value=v}}
+  const h=document.querySelector(`[data-phow="${id}"]`);if(h)h.textContent='Ajustado por ustedes · cotizado '+usd2(catCot(c));
+  const T=presTot().t;$('#ptot').textContent=usd2(T);$('#psub').textContent=usd2(T/2)+' por persona · '+ars(T*S.pres.tc)+' en total';return}
  const AHI={ahmeta:'meta',ahbono:'bono',ahagui:'agui',ahini:'ini'};if(AHI[t.id]){S.ahorro[AHI[t.id]]=+String(t.value).replace(/\D/g,'')||0;save();return}
  if(t.id==='q'){ui.q=t.value;const pos=t.selectionStart;render();const n=$('#q');n.focus();n.setSelectionRange(pos,pos);return}
  if(t.id==='mq'){const q=t.value.toLowerCase();document.querySelectorAll('#mlist [data-name]').forEach(b=>{b.hidden=!b.dataset.name.includes(q)});return}
@@ -1146,7 +1156,7 @@ document.addEventListener('change',e=>{const t=e.target;if(t.closest('#ob'))retu
  if(t.id==='prime'){S.pres.prime=t.checked;save();render();return}
  if(t.dataset.paj){S.pres.ajustes.find(a=>a.id===t.dataset.paj).on=t.checked;save();render();return}
  if(t.dataset.ahok){S.ahorro.hecho[t.dataset.ahok]=t.checked;save();render();return}
- if(['tc','colchon','ahmeta','ahbono','ahagui','ahini'].includes(t.id)){render();return}
+ if(['tc','colchon','ahmeta','ahbono','ahagui','ahini'].includes(t.id)||t.dataset.prng||t.dataset.pamt){render();return}
  if(['food','cotiz'].includes(t.id)||t.dataset.fx)render()});
 
 document.addEventListener('click',e=>{const g=e.target.closest&&e.target.closest('[data-pin]');if(!g)return;const el=document.getElementById('it-'+g.dataset.pin.replace(/[^a-z0-9-]/gi,'-'));if(!el)return;
