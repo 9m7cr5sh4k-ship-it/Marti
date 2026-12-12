@@ -216,6 +216,19 @@ details.tipbox[open]{padding-bottom:14px}
 .add{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:var(--g);color:var(--on-g);font-size:22px;font-weight:700;display:grid;place-items:center}
 .plan{background:var(--g2);border-radius:18px;padding:14px 16px;margin-top:12px}
 /* plata y papeles */
+.pcat{border-top:1px solid var(--line);padding-top:4px}
+.pcat:first-of-type{border-top:0}
+.pop{display:flex;flex-direction:column;gap:6px;width:100%;text-align:left;padding:10px;margin-top:8px;border:1.5px solid var(--line);border-radius:14px;background:var(--card);align-items:start}
+.pop.on{border-color:var(--g);box-shadow:0 0 0 2px var(--g2)}
+.pop .ph{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.pop .pid{font:800 12px/1.6 Figtree,system-ui,sans-serif;color:var(--sub)}
+.pop .pd{display:flex;flex-direction:column;gap:3px}
+.pop .pd b{font-size:15px;line-height:1.3}
+.pop .pv{font-weight:800;text-align:right;white-space:nowrap}
+.pop .pv small{display:block;font-weight:500;font-size:11px;color:var(--sub)}
+.pend .chk{align-items:flex-start;cursor:default}
+.pend .chk .tag{flex:none;margin-top:2px}
+.pop .ph,.pop .pd{width:100%}
 .brow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:8px 0}
 .track{grid-column:1/-1;height:10px;border-radius:99px;background:var(--line);overflow:hidden}
 .track i{display:block;height:100%;border-radius:99px}
@@ -437,7 +450,55 @@ const DEF=()=>({v:1,ob:false,nombres:['Gaby','Cami'],fan:1,ritmo:'balanced',gast
  ciudades:[{id:'orl',on:true,dias:6,aloja:null},{id:'mia',on:true,dias:4,aloja:null},{id:'nyc',on:true,dias:5,aloja:null}],
  inicio:'',dias:{},custom:{},comidaPP:0,cotiz:0,
  fijos:[{id:'f1',n:'Vuelos',m:0,p:false},{id:'f2',n:'Alojamiento Orlando',m:0,p:false},{id:'f3',n:'Alojamiento Miami',m:0,p:false},{id:'f4',n:'Alojamiento Nueva York',m:0,p:false},{id:'f5',n:'Auto de alquiler',m:0,p:false},{id:'f6',n:'Seguro de viaje',m:0,p:false},{id:'f7',n:'Vuelos internos',m:0,p:false}],
- docs:[],check:{},upd:0});
+ docs:[],check:{},upd:0,pres:PRES0()});
+/* ---------- presupuesto cotizado (12/12/2026) ---------- */
+const PRES0=()=>{const F='2026-12-12',c=(id,d,f,usd,x)=>Object.assign({id,d,f,usd,e:'c',fc:F},x||{}),es=(id,d,usd,x)=>Object.assign({id,d,f:'Estimado por nosotros',usd,e:'e',fc:F},x||{});
+ return {fecha:F,tc:1629.725,prime:true,colchon:10,
+ cats:[
+ {id:'pasajes_int',n:'Pasajes internacionales',modo:'pp',col:'#2430c9',ops:[
+  c('INT-1','Multidestino: Aerolíneas EZE→MIA 9/8 + Arajet EWR→EZE 23/8 ("El mejor")','Metabuscador',832.03,{ars:1355978,v23:null,x:'Convertido de ARS 1.355.978. Confirmar si incluye impuestos y percepciones.'}),
+  c('INT-2','Multidestino "El más barato" (18 h 59 de promedio)','Metabuscador',756.20,{ars:1232397,v23:null,x:'Convertido de ARS 1.232.397. No se ve el itinerario exacto.'}),
+  c('INT-3','Multidestino Aerolíneas AR1302 + Arajet DM2311','eDreams',1197.27,{sp:1267.41,v23:false,x:'Solo equipaje de mano. Mismo itinerario que INT-1.'}),
+  c('INT-4','Separados: Aerolíneas EZE→MIA solo ida (Trip.com US$ 479,40) + Arajet EWR→EZE solo ida (eDreams US$ 591,76)','Trip.com + eDreams',1071.16,{v23:false,x:'Solo de mano. Con valija de 23 kg en Aerolíneas (+US$ 264,70): US$ 1.335,86. TripFlex opcional: +US$ 148.'}),
+  c('INT-5','Ida y vuelta Aerolíneas EZE↔MIA (9/8 – 23/8) con valija de 23 kg','eDreams',1155.59,{sp:1215.66,v23:true,x:'Vuelve desde Miami: falta un tramo Nueva York → Miami el 23/8, sin cotizar.'}),
+  c('INT-6','Arajet EZE→MIA 9/8 (vía Punta Cana, llega 21:45) + Aerolíneas MIA→EZE vie 20/8','eDreams',1199.32,{sp:1263.04,v23:false,x:'Solo de mano. Vuelve el 20/8 desde Miami: con estas fechas no entra Nueva York.'})]},
+ {id:'vuelo_interno',n:'Vuelo Orlando → Nueva York',modo:'pp',col:'#0e7c86',ops:[
+  c('DOM-1','Breeze MX2522 MCO→CRW→EWR, jue 19/8, 07:05–11:36','Breeze',298,{x:'Tomado como precio por persona (la reserva muestra un pasajero). Confirmar qué equipaje incluye.'})]},
+ {id:'alojamiento_orlando',n:'Airbnb en Orlando (8 noches, 10/8 → 18/8)',modo:'tot',col:'#e0478f',ops:[
+  c('ALO-1','Depto. de 1 dormitorio con pileta cerca de Disney · Orlando · 4,67 (33 reseñas)','Airbnb',581),
+  c('ALO-2','Villa de lujo cerca de Disney, pileta y estacionamiento · Kissimmee · Novedad (1 reseña)','Airbnb',587),
+  c('ALO-3','Cozy Nest, casa de huéspedes · Kissimmee · 5,0 (10 reseñas), Favorito entre huéspedes','Airbnb',536),
+  c('ALO-4','Suite cerca de Disney y Universal · Kissimmee · 4,17 (6 reseñas)','Airbnb',586)]},
+ {id:'auto',n:'Auto (MIA 10/8 10:00 → MCO 18/8 10:00)',modo:'tot',col:'#1e6b2c',ops:[
+  c('AUTO-1','Nissan Versa o similar (compacto), NextCar','Kayak',336),
+  c('AUTO-2','Chevy Spark o similar (económico), NextCar, km ilimitado, impuestos incluidos','Otro comparador',336),
+  c('AUTO-3','Mismo compacto en otros sitios (Priceline, AirportRentalCars…)','Kayak',348)]},
+ {id:'disney',n:'Entradas de Disney (3 días)',modo:'tot',col:'#7b3fe4',ops:[
+  c('DIS-1','3 días, 1 parque por día, válido del 11/8 al 15/8, 2 personas (US$ 478,02 c/u + US$ 62,14 de impuesto)','disneyworld.disney.go.com',1018.18)]},
+ {id:'nafta',n:'Nafta',modo:'tot',col:'#d9a400',naf:1,ops:[
+  es('EST-NAFTA','~472 millas ÷ 32 mpg = ~14,8 galones × US$ 3,42 (promedio AAA Florida al 7/12/2026)',51,{x:'Precio de diciembre: en agosto suele estar más cara (agosto 2026: US$ 3,86). Se le suma el colchón.'})]},
+ {id:'peajes',n:'Peajes',modo:'tot',col:'#7d848e',ops:[
+  es('EST-PEAJES','Florida\'s Turnpike Miami → Orlando (~US$ 16–20) + algunos peajes en Orlando',25)]},
+ {id:'estacionamiento',n:'Estacionamiento en los parques',modo:'tot',col:'#8a5a2b',ops:[
+  es('EST-ESTAC','Disney US$ 35 × 3 días + Universal US$ 32 (prepago) × 1',137)]},
+ {id:'supermercado',n:'Supermercado (8 días)',modo:'tot',col:'#e2502d',ops:[
+  es('EST-SUPER','Plan "moderate-cost" del USDA para una pareja (~US$ 26,7/día) × 8 días, al 75 % porque varias comidas son en los parques',160)]}],
+ ajustes:[{id:'AJ-NOCHE18',n:'Noche del 18/8: extender Airbnb 1 noche (~US$ 71,56) + auto 1 día (~US$ 42,50)',usd:114.06,on:false}],
+ pend:['Noche del 18/8 sin alojamiento: el Airbnb y el auto terminan el 18/8 a las 10:00 y el vuelo sale el 19/8 a las 07:05. Activen el ajuste de arriba o busquen un hotel cerca de MCO.',
+  'Valijas de 23 kg: solo INT-5 la incluye. En el resto falta sumar la valija en Aerolíneas y Arajet. Ver también qué incluye Breeze.',
+  'Entradas de Universal (los dos parques en un día).',
+  'Nueva York (19/8 → 23/8): alojamiento, transporte (incluido el traslado a EWR), comidas y atracciones.',
+  'Si eligen INT-5 o INT-6: falta el tramo Nueva York → Miami, o revisar las fechas.',
+  'Comidas fuera de casa en Orlando (parques y restaurantes).',
+  'Cargo diario del programa de peajes de la rentadora: confirmarlo al reservar.',
+  'INT-1 e INT-2 están en ARS: confirmar si el precio final incluye percepciones e impuestos argentinos.']}};
+const usd2=n=>'US$ '+n.toLocaleString('es-AR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const ESTADO={c:['Cotizado','gr'],e:['Estimado','gy'],p:['Pendiente','']};
+const opUsd=o=>!S.pres.prime&&o.sp?o.sp:o.usd;
+function catBase(c){const o=c.el&&c.ops.find(o=>o.id===c.el);let v=o?opUsd(o):c.ops.reduce((a,o)=>a+opUsd(o),0)/c.ops.length;if(c.naf)v*=1+(+S.pres.colchon||0)/100;return v}
+const catVal=c=>catBase(c)*(c.modo==='pp'?2:1);
+function presTot(){const P=S.pres;const rows=P.cats.map(c=>({c,v:catVal(c)}));const aj=P.ajustes.filter(a=>a.on);const t=rows.reduce((a,r)=>a+r.v,0)+aj.reduce((a,x)=>a+x.usd,0);return {rows,aj,t}}
+const numIn=v=>{v=String(v).trim().replace(/\s/g,'');if(v.includes(','))v=v.replace(/\./g,'').replace(',','.');return +v||0};
 let S=DEF();
 try{const l=JSON.parse(localStorage.getItem(LS)||'null');if(l&&l.v)S=Object.assign(DEF(),l)}catch(e){}
 const fixNames=()=>{if(S.nombres&&S.nombres[0]==='Marti')S.nombres[0]='Gaby';const M={bog:'mk:be-our-guest-restaurant',crt:'mk:cinderella-s-royal-table',wod:'ds:world-of-disney',gideon:'ds:gideon-s-bakehouse',tooth:'cw:toothsome-chocolate-emporium',homec:'ds:chef-art-smith-s-homecomin'};for(const ds of Object.values(S.dias||{}))for(const d of ds)for(const x of d)if(M[x.id])x.id=M[x.id]};fixNames();
@@ -740,7 +801,7 @@ const pass=c=>{const a=c.aloja,np=(S.dias[c.id]||[]).filter(d=>d[0]&&PK[d[0].id]
  <div class="al">${I(a&&a.tipo&&a.tipo!=='pendiente'?'bed-double':'clock')} <span>${al}</span></div></div></a>`};
 function vViaje(){const cs=cities();const tot=cs.filter(c=>!c.tent).reduce((a,c)=>a+c.dias,0),tt=cs.filter(c=>c.tent).reduce((a,c)=>a+c.dias,0);const nl=Object.values(S.dias).flat(2).length;
  let cd='';if(S.inicio){const[y,m,d]=S.inicio.split('-').map(Number);const n=Math.ceil((new Date(y,m-1,d)-new Date(new Date().toDateString()))/864e5);cd=n>0?`Faltan ${n} días`:n>-tot?`¡Día ${1-n} del viaje!`:'Viaje terminado'}
- const b=budget();
+ const b={total:presTot().t};
  return `<section class="hero bleed top"><div class="row"><div class="sync" id="sync"><i></i><span>${syncLabel()}</span></div><span class="sp"></span><button class="mini" data-act="prefs">${I('sliders-horizontal')} Preferencias</button></div>
  <p class="who">${esc(S.nombres.join(' y '))} · ${cs.map(c=>CITIES[c.id].n+(c.tent?' (tentativo)':'')).join(', ')}</p><h1>${cd?esc(cd):'Nuestro viaje a Estados Unidos'}</h1>${SKY()}</section>
  <div class="passes">${cs.map(pass).join('')}</div>
@@ -825,20 +886,28 @@ function budget(){const trav=2,cs=cities().filter(c=>!c.tent),days=cs.reduce((a,
  for(const c of cs)(S.dias[c.id]||[]).flat().forEach(s=>{const p=place(s.id);if(p&&p.cost&&!(p.pk&&p.tipo!=='atr')&&!MEAL.has(p.cat)){const v=p.cost*trav;act+=v;byCat[p.cat]=(byCat[p.cat]||0)+v}});
  const fx=S.fijos.reduce((a,f)=>a+(+f.m||0),0),paid=S.fijos.filter(f=>f.p).reduce((a,f)=>a+(+f.m||0),0);const comida=food*trav*days;
  return {act,byCat,fx,paid,comida,food,days,tent,total:act+fx+comida}}
-function vPlata(){const b=budget();const rows=[['Entradas y actividades',b.act,'#7b3fe4'],['Comida ('+usd(b.food)+' por persona por día)',b.comida,'#e2502d'],['Fijos (vuelos, alojamiento, auto…)',b.fx,'#1e6b2c']];const mx=Math.max(...rows.map(r=>r[1]),1);
- const cats=Object.entries(b.byCat).sort((a,c)=>c[1]-a[1]);
- return `<h1>Plata</h1><p class="sub">Presupuesto para los dos, en dólares</p>
- <section class="hero money bleed" style="margin-top:14px;padding-top:18px;padding-bottom:20px"><span class="sub">Total estimado</span><div style="font:800 clamp(38px,11vw,56px)/1 Archivo,Figtree,system-ui,sans-serif;font-stretch:120%;letter-spacing:-.02em;margin:4px 0 6px;white-space:nowrap">${usd(b.total)}</div>
- <span class="sub">${usd(b.total/2)} por persona${S.cotiz?' · '+ars(b.total*S.cotiz)+' en total':''}</span>${b.tent?`<p class="sub sm" style="margin:8px 0 0">No incluye ${cities().filter(c=>c.tent).map(c=>CITIES[c.id].n).join(' ni ')} (tentativo): sumaría unos ${usd(b.tent)} más entre entradas y comida.</p>`:''}</section>
- <div class="sheet"><h2 style="margin-bottom:6px">En qué se va</h2>${rows.map(r=>`<div class="brow"><span>${r[0]}</span><span class="num">${usd(r[1])}</span><div class="track"><i style="width:${r[1]/mx*100}%;background:${r[2]}"></i></div></div>`).join('')}
- ${cats.length?`<details class="guide"><summary>Actividades por categoría</summary>${cats.map(([k,v])=>`<div class="row sm" style="padding:4px 0"><span>${I(CATS[k].e)} ${CATS[k].n}</span><span class="sp"></span><span class="num">${usd(v)}</span></div>`).join('')}</details>`:''}
- <p class="sub sm" style="margin-top:10px">Las entradas salen de los lugares del itinerario (precios estimados; los parques con impuestos: Disney US$ 143 por día y Epic Universe US$ 155 el 16 de agosto (US$ 145 + impuesto), por persona). Restaurantes, cafés y bares no suman acá: ya están dentro de la comida por día. Si agregan o sacan lugares, se actualiza solo.</p></div>
- <div class="sheet"><div class="row"><h2>Gastos fijos</h2><span class="sp"></span><span class="sub sm">Pagado: <b class="num">${usd(b.paid)}</b></span></div>
- <div class="fx sub sm" style="padding-bottom:0"><span>${I('check')}</span><span>Concepto</span><span>US$ total</span><span></span></div>
- ${S.fijos.map(f=>`<div class="fx"><input type="checkbox" data-fx="${f.id}" data-k="p" ${f.p?'checked':''} aria-label="Pagado"><textarea data-fx="${f.id}" data-k="n" rows="${Math.max(1,Math.ceil((f.n||'').length/30))}" aria-label="Concepto">${esc(f.n)}</textarea><input class="amt" data-fx="${f.id}" data-k="m" inputmode="decimal" value="${f.m||''}" placeholder="0" aria-label="Monto"><button class="ic" data-fxdel="${f.id}" aria-label="Borrar">${I('x')}</button></div>`).join('')}
- <button class="mini plain" data-act="fxadd" style="margin-top:8px">＋ Agregar gasto</button></div>
- <div class="sheet stack"><h2>Ajustes</h2><label class="f" for="food">Comida por persona por día (US$)</label><input id="food" inputmode="decimal" value="${S.comidaPP||''}" placeholder="${({budget:45,mid:80,splurge:140})[S.gasto]} según su forma de gastar">
- <label class="f" for="cotiz">Cotización del dólar en pesos (opcional)</label><input id="cotiz" inputmode="decimal" value="${S.cotiz||''}" placeholder="Para ver el total en pesos"></div>`}
+function vPlata(){const P=S.pres,{rows,t}=presTot();const mx=Math.max(...rows.map(r=>r.v),1);const fd=P.fecha.split('-').reverse().join('/');
+ const opRow=(c,o)=>{const on=c.el===o.id,u=opUsd(o);return `<button class="pop ${on?'on':''}" data-pel="${c.id}|${o.id}" aria-pressed="${on}"><span class="ph"><span class="pid">${esc(o.id)}${on?' · <span class="tag gr">'+I('check')+' Elegida</span>':''}</span><span class="pv num">${usd2(u)}${c.modo==='pp'?'<small>por persona</small>':''}</span></span><span class="pd"><b>${esc(o.d)}</b>
+  <span class="sub sm">${esc(o.f)} · ${o.fc.split('-').reverse().join('/')} <span class="tag ${ESTADO[o.e][1]}">${ESTADO[o.e][0]}</span>${o.v23===true?' <span class="tag gr">Valija 23 kg</span>':o.v23===false?' <span class="tag gy">Sin valija</span>':''}</span>
+  ${o.x?`<span class="sub sm">${esc(o.x)}</span>`:''}${o.sp?`<span class="sub sm">${P.prime?'Con Prime · sin Prime: '+usd2(o.sp):'Sin Prime · con Prime: '+usd2(o.usd)}</span>`:''}</span></button>`};
+ const catBox=({c,v})=>{const n=c.ops.length,o=c.el&&c.ops.find(o=>o.id===c.el);const how=o?`Elegida: ${esc(o.id)}`:n>1?`Promedio de ${n} opciones`:esc(ESTADO[c.ops[0].e][0]);
+  const calc=(c.modo==='pp'?`${usd2(catBase(c))} × 2 personas`:'Total para los dos')+(c.naf&&+P.colchon?` · incluye ${P.colchon} % de colchón`:'');
+  return `<div class="pcat"><div class="brow"><span><b>${esc(c.n)}</b><span class="sub sm" style="display:block">${how} · ${calc}</span></span><span class="num">${usd2(v)}</span><div class="track"><i style="width:${v/mx*100}%;background:${c.col}"></i></div></div>
+  <details class="guide"${ui.popen===c.id?' open':''} data-pdet="${c.id}"><summary>${n>1?`Ver las ${n} opciones`:'Ver detalle'}</summary>${c.ops.map(x=>opRow(c,x)).join('')}
+  ${n>1?`<p class="sub sm" style="margin:6px 0 0">${o?`<button class="mini plain" data-pprom="${c.id}">Volver al promedio</button>`:'Toquen una opción para elegirla: reemplaza al promedio.'}</p>`:''}
+  ${c.naf?`<label class="f" for="colchon">Colchón para la nafta (%)</label><input id="colchon" inputmode="decimal" value="${P.colchon}">`:''}</details></div>`};
+ return `<h1>Plata</h1><p class="sub">Presupuesto para los dos, en dólares · cotizaciones del ${fd}</p>
+ <section class="hero money bleed" style="margin-top:14px;padding-top:18px;padding-bottom:20px"><span class="sub">Total estimado (los dos)</span><div style="font:800 clamp(34px,10vw,56px)/1 Archivo,Figtree,system-ui,sans-serif;font-stretch:120%;letter-spacing:-.02em;margin:4px 0 6px;white-space:nowrap">${usd2(t)}</div>
+ <span class="sub">${usd2(t/2)} por persona · ${ars(t*P.tc)} en total</span>
+ <p class="sub sm" style="margin:8px 0 0">${I('triangle-alert')} No incluye ${P.pend.length} cosas pendientes (Nueva York, Universal, valijas, comidas afuera…): están abajo.</p></section>
+ <div class="sheet"><h2 style="margin-bottom:6px">En qué se va</h2>${rows.map(catBox).join('')}
+ ${P.ajustes.map(a=>`<label class="chk ${a.on?'done':''}" style="border-top:1px dashed var(--line)"><input type="checkbox" data-paj="${a.id}" ${a.on?'checked':''}><span><b>Ajuste sugerido</b> · ${esc(a.n)}<span class="sub sm" style="display:block">${a.on?'Sumado al total':'No suma al total'}: +${usd2(a.usd)}</span></span></label>`).join('')}</div>
+ <div class="sheet stack"><h2>Opciones</h2>
+ <label class="chk"><input type="checkbox" id="prime" ${P.prime?'checked':''}><span><b>Precios de eDreams con Prime</b><span class="sub sm" style="display:block">Si no tienen Prime, apáguenlo y se usan los precios sin descuento (INT-3, INT-5 e INT-6).</span></span></label>
+ <label class="f" for="tc">Tipo de cambio de referencia: 1 USD = ARS</label><input id="tc" inputmode="decimal" value="${String(P.tc).replace('.',',')}">
+ <p class="sub sm" style="margin:4px 0 0">Valor de la web de Disney el ${fd}. Solo se usa para mostrar el total en pesos.</p></div>
+ <div class="sheet pend"><h2>${I('triangle-alert')} Pendientes</h2><p class="sub sm" style="margin:4px 0 8px"><b>No están en el total.</b> Cuando los coticen, el total va a subir.</p>
+ ${P.pend.map(x=>`<div class="chk"><span class="tag">Pendiente</span><span>${esc(x)}</span></div>`).join('')}</div>`}
 function vPapeles(){const g={};S.docs.forEach(d=>{(g[d.tipo]=g[d.tipo]||[]).push(d)});const done=CHECK.filter(c=>S.check['pre:'+c[0]]).length;
  return `<h1>Papeles</h1><p class="sub">Vuelos, reservas y entradas, todo en un lugar</p>
  <div class="sheet stack"><div class="row"><h2>Reservas</h2><span class="sp"></span><button class="mini" data-act="docadd">＋ Agregar</button></div>
@@ -959,7 +1028,10 @@ function alojaModal(cid){const c=S.ciudades.find(x=>x.id===cid),a=c.aloja||{tipo
 
 /* ---------- eventos ---------- */
 const val=id=>($('#'+id)||{}).value||'';
+document.addEventListener('toggle',e=>{const d=e.target;if(d.dataset&&d.dataset.pdet){if(d.open)ui.popen=d.dataset.pdet;else if(ui.popen===d.dataset.pdet)ui.popen=null}},true);
 document.addEventListener('click',e=>{const t=e.target.closest('button,a[data-gocity]');if(!t||t.closest('#ob'))return;const d=t.dataset;
+ if(d.pel){const[ci,oi]=d.pel.split('|');const c=S.pres.cats.find(x=>x.id===ci);c.el=c.el===oi&&c.ops.length>1?null:oi;if(c.ops.length===1)c.el=null;ui.popen=ci;save();render();return}
+ if(d.pprom){S.pres.cats.find(x=>x.id===d.pprom).el=null;ui.popen=d.pprom;save();render();return}
  if(d.gocity){ui.city=d.gocity;ui.day=0;return}
  if(d.city){ui.city=d.city;ui.day=0;render();return}
  if(d.day){ui.day=+d.day;render();return}
@@ -1031,6 +1103,8 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,a[data-go
  if(a==='alojasave'){const c=S.ciudades.find(x=>x.id===d.id);const L=parseLoc(val('al'));c.aloja={tipo:val('dt'),nombre:val('an'),dir:val('ad'),notas:val('ao'),...(L||{})};save();closeModal();render()}
 });
 document.addEventListener('input',e=>{const t=e.target;if(t.closest('#ob'))return;
+ if(t.id==='tc'){S.pres.tc=numIn(t.value);save();return}
+ if(t.id==='colchon'){S.pres.colchon=numIn(t.value);save();return}
  if(t.id==='q'){ui.q=t.value;const pos=t.selectionStart;render();const n=$('#q');n.focus();n.setSelectionRange(pos,pos);return}
  if(t.id==='mq'){const q=t.value.toLowerCase();document.querySelectorAll('#mlist [data-name]').forEach(b=>{b.hidden=!b.dataset.name.includes(q)});return}
  if(t.dataset.fx&&t.type!=='checkbox'){const f=S.fijos.find(x=>x.id===t.dataset.fx);f[t.dataset.k]=t.dataset.k==='m'?(+t.value.replace(/\./g,'').replace(',','.')||0):t.value;save();return}
@@ -1040,6 +1114,9 @@ document.addEventListener('change',e=>{const t=e.target;if(t.closest('#ob'))retu
  if(t.dataset.chk){S.check[t.dataset.chk]=t.checked;t.closest('.chk').classList.toggle('done',t.checked);save();if(location.hash==='#papeles')render();return}
  if(t.dataset.fx&&t.type==='checkbox'){S.fijos.find(x=>x.id===t.dataset.fx).p=t.checked;save();render();return}
  if(t.id==='ini'){S.inicio=t.value;save();render();return}
+ if(t.id==='prime'){S.pres.prime=t.checked;save();render();return}
+ if(t.dataset.paj){S.pres.ajustes.find(a=>a.id===t.dataset.paj).on=t.checked;save();render();return}
+ if(['tc','colchon'].includes(t.id)){render();return}
  if(['food','cotiz'].includes(t.id)||t.dataset.fx)render()});
 
 document.addEventListener('click',e=>{const g=e.target.closest&&e.target.closest('[data-pin]');if(!g)return;const el=document.getElementById('it-'+g.dataset.pin.replace(/[^a-z0-9-]/gi,'-'));if(!el)return;
